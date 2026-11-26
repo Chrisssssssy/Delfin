@@ -246,6 +246,10 @@ public class ConsoleUI {
     }
 
     private void Top5Menu() {
+        String location = IO.readln("Intast lokation: ");
+
+
+
     }
 
     private void competitionAdd() {
