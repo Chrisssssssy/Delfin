@@ -255,6 +255,16 @@ public class ConsoleUI {
     }
 
     private void competitionSearch() {
+        int id = readInt("Indtast medlemsnummer: ");
+        Member member = club.findMember(id);
+
+        if (member == null) {
+            IO.println("Der findes intet medlem med nummer " + id);
+            return;
+        }
+
+
+
     }
 
 
