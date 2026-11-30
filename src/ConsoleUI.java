@@ -85,7 +85,7 @@ public class ConsoleUI {
 //        SwimmerType type = SwimmerType.valueOf(
 //                IO.readln("MOTIONIST/KONKURRENCE").trim().toUpperCase());
 
-        Member member = club.createMember(name, age, swimmingStyle, swimmingLevel, status);
+        Member member = club.createMember(name, age, swimmingLevel, status);
         saveMembers();
         IO.println();
         IO.println("Medlem oprettet: " + member.getName());
@@ -103,7 +103,6 @@ public class ConsoleUI {
             IO.println("Medlemsnummer: " + member.getMemberID());
             IO.println("Navn: " + member.getName());
             IO.println("Alder: " + member.getAge());
-            IO.println("Svømmestil: " + member.getSwimmingStyle());
             IO.println("Svømmeniveau: " + member.getSwimmingLevel());
             IO.println("Medlemsstatus: " + member.getStatus());
             IO.println();
@@ -166,14 +165,14 @@ public class ConsoleUI {
             return;
         }
 
-            IO.println();
-            IO.println("Medlem: " + member.getName());
-            IO.println("Betalingsstatus: Ikke betalt");
-            member.markAsHasPaid();
-            saveMembers();
-            IO.println();
-            IO.println("Medlemmets betaling er nu registreret");
-        }
+        IO.println();
+        IO.println("Medlem: " + member.getName());
+        IO.println("Betalingsstatus: Ikke betalt");
+        member.markAsHasPaid();
+        saveMembers();
+        IO.println();
+        IO.println("Medlemmets betaling er nu registreret");
+    }
 
 
     private void showMemberFee() {
@@ -275,13 +274,12 @@ public class ConsoleUI {
             age = readInt("Alder: ");
         }
 
-        String swimmingStyle = IO.readln("Svømmestil (Crawl/Bryst/Ryg/Butterfly): ");
         String swimmingLevel = IO.readln("Svømmeniveau (Motionist/Konkurrence): ");
 
         // Membershipstatus oprettes nu i en anden metode da, den også skal bruges i medlemsmenu'
         MembershipStatus status = chooseMembershipStatus();
 
-        Member member = club.createMember(name, age, swimmingStyle, swimmingLevel, status);
+        Member member = club.createMember(name, age, swimmingLevel, status);
         saveMembers();
         IO.println();
         IO.println("Du er nu oprettet som medlem: " + member.getName());
@@ -375,11 +373,11 @@ public class ConsoleUI {
 
         while (true) {
             try {
-            return Integer.parseInt(IO.readln(prompt));
-        } catch (NumberFormatException e) {
-            IO.println("Fejl: Du skal indtaste et tal!");
+                return Integer.parseInt(IO.readln(prompt));
+            } catch (NumberFormatException e) {
+                IO.println("Fejl: Du skal indtaste et tal!");
+            }
         }
-    }
     }
     // metode til at gemme members
     private void saveMembers() {
@@ -391,4 +389,3 @@ public class ConsoleUI {
         }
     }
 }
-
