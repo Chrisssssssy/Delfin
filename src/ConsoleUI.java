@@ -1,14 +1,10 @@
-import java.io.IOException;
 import java.util.List;
 
 public class ConsoleUI {
     Club club;
 
-    private final MemberCsvFileHandler fileHandler;
-
-    public ConsoleUI(Club club, MemberCsvFileHandler fileHandler){
+    public ConsoleUI(Club club){
         this.club = club;
-        this.fileHandler = fileHandler;
     }
 
     public void run (){
@@ -16,12 +12,10 @@ public class ConsoleUI {
         while (running){
             showMainMenu();
             int choice = readInt("Indtast valg ");
-            IO.println();
             switch (choice){
                 case 1 -> FormandMenu();
                 case 2 -> KassererMenu();
                 case 3 -> TrænerMenu();
-                case 4 -> introMemberMenu();
                 case 0 -> running = false;
                 default -> IO.println("Ugyldigt valg. Prøv igen");
 
@@ -35,7 +29,6 @@ public class ConsoleUI {
         IO.println("1. Formand");
         IO.println("2. Kasserer");
         IO.println("3. Træner");
-        IO.println("4. Medlem");
         IO.println("0. Afslut");
         IO.println();
 
@@ -78,15 +71,25 @@ public class ConsoleUI {
         String swimmingStyle = IO.readln("Svømmestil (Crawl/Bryst/Ryg/Butterfly): ");
         String swimmingLevel = IO.readln("Svømmeniveau (Motionist/Konkurrence): ");
 
-        // Membershipstatus oprettes nu i en anden metode da, den også skal bruges i medlemsmenu'
-        MembershipStatus status = chooseMembershipStatus();
+        //Fra Enums?
+        MembershipStatus status;
 
+        while (true) {
+            try {
+                String input = IO.readln("Medlemsstatus (ACTIVE/PASSIVE: ").trim().toUpperCase();
+
+                status = MembershipStatus.valueOf(input);
+                break;
+
+            } catch (IllegalArgumentException e) {
+                IO.println("Ugyldig status. Skriv ACTIVE eller PASSIVE");
+            }
+        }
 //
 //        SwimmerType type = SwimmerType.valueOf(
 //                IO.readln("MOTIONIST/KONKURRENCE").trim().toUpperCase());
 
         Member member = club.createMember(name, age, swimmingStyle, swimmingLevel, status);
-        saveMembers();
         IO.println();
         IO.println("Medlem oprettet: " + member.getName());
         IO.println("Medlemsnummer: " + member.getMemberID());
@@ -121,7 +124,6 @@ public class ConsoleUI {
         }
 
         club.deleteMember(id);
-        saveMembers();
         IO.println("Medlemmet er slettet: " + member.getName());
         IO.println("Medlemsnummer: " + member.getMemberID());
     }
@@ -170,7 +172,6 @@ public class ConsoleUI {
             IO.println("Medlem: " + member.getName());
             IO.println("Betalingsstatus: Ikke betalt");
             member.markAsHasPaid();
-            saveMembers();
             IO.println();
             IO.println("Medlemmets betaling er nu registreret");
         }
@@ -235,139 +236,12 @@ public class ConsoleUI {
 
     private void showInMenuTræner() {
         IO.println();
-        IO.println("1. Vis Top 5");
+        IO.println("1. Vis Top 5");;
         IO.println("0. Tilbage til hovedmenuen");
         IO.println();
     }
 
     private void Top5Menu() {
-    }
-
-    private void introMemberMenu() {
-        boolean inIntroMemberMenu = true;
-        while (inIntroMemberMenu) {
-            showInIntroMemberMenu();
-
-            int choiceIntro = readInt("Indtast valg: ");
-            IO.println();
-
-            switch (choiceIntro) {
-                case 1 -> createMemberByMember();
-                case 2 -> memberMenu();
-                case 0 -> inIntroMemberMenu = false;
-                default -> IO.println("Ugyldigt valg. Prøv igen.");
-            }
-        }
-    }
-
-    private void showInIntroMemberMenu() {
-        IO.println("1. Opret dig som medlem");
-        IO.println("2. Login som medlem");
-        IO.println("0. Tilbage til hovedmenuen");
-        IO.println();
-    }
-
-    private void createMemberByMember() {
-        String name = IO.readln("Navn: ");
-        int age = readInt("Alder: ");
-        while (age <= 0) {
-            IO.println("Alder skal være større end 0");
-            age = readInt("Alder: ");
-        }
-
-        String swimmingStyle = IO.readln("Svømmestil (Crawl/Bryst/Ryg/Butterfly): ");
-        String swimmingLevel = IO.readln("Svømmeniveau (Motionist/Konkurrence): ");
-
-        // Membershipstatus oprettes nu i en anden metode da, den også skal bruges i medlemsmenu'
-        MembershipStatus status = chooseMembershipStatus();
-
-        Member member = club.createMember(name, age, swimmingStyle, swimmingLevel, status);
-        saveMembers();
-        IO.println();
-        IO.println("Du er nu oprettet som medlem: " + member.getName());
-        IO.println("Dit medlemsnummer er: " + member.getMemberID());
-        IO.println();
-    }
-
-    private void memberMenu() {
-
-        int id = readInt("Indtast medlemsnummer: ");
-        Member member = club.findMember(id);
-
-        if (member == null) {
-            IO.println("Medlemsnummer kan ikke findes");
-            return;
-        }
-        IO.println();
-        IO.println("Velkommen til " + member.getName());
-        IO.println();
-
-        boolean inMenuMember = true;
-        while (inMenuMember) {
-            showInMenuMember();
-
-            int choice = readInt("Indtast valg: ");
-            IO.println();
-
-            switch (choice) {
-                case 1 -> showStatusForMember(member);
-                case 2 -> changeMembershipStatus(member);
-                case 0 -> inMenuMember = false;
-                default -> IO.println("Ugyldigt valg. Prøv igen.");
-            }
-
-        }
-
-    }
-
-
-    private void showInMenuMember() {
-        IO.println("1. Se medlemsstatus");
-        IO.println("2. Skift medlemsstatus");
-        IO.println("0. Gå tilbage");
-        IO.println();
-    }
-
-    private void showStatusForMember(Member member) {
-        IO.println("Nuværende status: " + member.getStatus());
-        IO.println();
-    }
-
-    private void changeMembershipStatus(Member member) {
-        MembershipStatus newStatus = chooseMembershipStatus();
-
-        if (member.getStatus() == newStatus) {
-            IO.println("Du har allerede denne medlemsstatus.");
-            IO.println();
-            return;
-        }
-        member.setStatus(newStatus);
-        saveMembers();
-
-        IO.println();
-        IO.println("Din medlemsstatus er nu ændret til: " + member.getStatus());
-        IO.println();
-    }
-
-    //Metode som bliver brugt til at sætte medlemsstatus
-    private MembershipStatus chooseMembershipStatus() {
-        IO.println("Vælg medlemsstatus");
-        IO.println("1. Aktiv");
-        IO.println("2. Passiv");
-
-        int statusChoice = readInt("Indtast valg: ");
-
-        while (statusChoice != 1 && statusChoice != 2) {
-            IO.println("Ugyldigt valg. Vælge 1 eller 2");
-            statusChoice = readInt("Indtast valg: ");
-        }
-        MembershipStatus status;
-        if (statusChoice == 1) {
-            status = MembershipStatus.ACTIVE;
-        } else {
-            status = MembershipStatus.PASSIVE;
-        }
-        return status;
     }
 
     //Metode der erstater Integer.parseInt(IO.readln()) for at lave en mere generel at fange andet end tal
@@ -380,15 +254,6 @@ public class ConsoleUI {
             IO.println("Fejl: Du skal indtaste et tal!");
         }
     }
-    }
-    // metode til at gemme members
-    private void saveMembers() {
-        try {
-            fileHandler.saveMembers(club.getMembers());
-            IO.println("Medlemmer gemt!");
-        } catch (IOException e) {
-            IO.println("Fejl ved gemning: " + e.getMessage());
-        }
     }
 }
 
