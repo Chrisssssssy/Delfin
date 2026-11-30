@@ -4,6 +4,8 @@ import java.time.LocalDate;
 
 public class Club {
     private ArrayList<Member>members = new ArrayList<>();
+    private ArrayList<Result>results = new ArrayList<>();
+    private ArrayList<Competition>competitions = new ArrayList<>();
 
     private int nextMemberID = 1;
 
@@ -40,7 +42,7 @@ public class Club {
         }
     }
 
-    private ArrayList<Result>results = new ArrayList<>();
+
     public Result createResult(Member member, Discipline discipline, Competition competition, int placering){
         Result result = new Result(member, discipline, competition, placering);
         results.add(result);
