@@ -1,12 +1,17 @@
 import java.util.ArrayList;
+import java.time.LocalDate;
+
 
 public class Club {
     private ArrayList<Member>members = new ArrayList<>();
+    private ArrayList<Result>results = new ArrayList<>();
+    private ArrayList<Competition>competitions = new ArrayList<>();
+
     private int nextMemberID = 1;
 
-    public Member createMember (String name, int age, String swimmingStyle, String swimmingLevel,
+    public Member createMember (String name, int age, String swimmingLevel,
                                 MembershipStatus status){
-        Member member = new Member(name, age, nextMemberID, swimmingStyle, swimmingLevel, status, false);
+        Member member = new Member(name, age, nextMemberID , swimmingLevel, status, false);
         nextMemberID++;
         members.add(member);
         return member;
@@ -36,4 +41,33 @@ public class Club {
             nextMemberID = member.getMemberID() + 1;
         }
     }
+
+
+    public Result createResult(Member member, Discipline discipline, Competition competition, int placering){
+        Result result = new Result(member, discipline, competition, placering);
+        results.add(result);
+        return result;
+    }
+
+
+
+    public Result findResult(Member member){
+        for (Result result : results) {
+            if (result.getMember() == member){
+                return result;
+            }
+        }
+        return null;
+    }
+    public boolean deleteResult(Member member) {
+        return results.removeIf(result -> result.getMember().equals(member));
+    }
+
+    public ArrayList<Result> getResults() {
+        return results;
+    }
+    public void addLoadedResult(Result result) {
+        results.add(result);
+    }
+
 }
