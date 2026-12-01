@@ -47,11 +47,19 @@ public class PaymentManager {
         return false;
     }
 
-    public boolean isInArrears(int memberId, LocalDate today) {
+    public boolean isInArrears(Member member, LocalDate today) {
         int year = today.getYear();
         LocalDate dueDate = getDueDate(year);
+        LocalDate creationDate = member.getCreationDate();
 
-        return today.isAfter(dueDate) && !hasPaid(memberId, year);
+        if (today.isBefore(creationDate)) {
+            return false;
+        }
+        if (creationDate.isAfter(dueDate)) {
+            dueDate = creationDate;
+        }
+
+        return today.isAfter(dueDate) && !hasPaid(member.getMemberID(), year);
     }
 
     // getter til medlemmer der har betalt
@@ -119,7 +127,7 @@ public class PaymentManager {
         List<Member> membersInArrears = new ArrayList<>();
 
         for (Member member : members) {
-            if (isInArrears(member.getMemberID(), today)) {
+            if (isInArrears(member, today)) {
                 membersInArrears.add(member);
             }
         }

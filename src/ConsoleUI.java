@@ -200,9 +200,8 @@ public class ConsoleUI {
 
     private void showArrears() {
         LocalDate today = LocalDate.now();
-        int year = today.getYear();
 
-        List<Member> unpaidMembers = paymentManager.getUnpaidMembers(club.getMembers(), year);
+        List<Member> unpaidMembers = paymentManager.getMembersInArrears(club.getMembers(), today);
 
         if (unpaidMembers.isEmpty()) {
             IO.println();
