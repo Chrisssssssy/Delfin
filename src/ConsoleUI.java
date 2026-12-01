@@ -225,8 +225,9 @@ public class ConsoleUI {
             int choice = readInt("Indtast valg ");
             switch (choice){
                 case 1 -> Top5Menu();
-                case 2 -> competionSearch();
-                case 3 -> createCompetion();
+                case 2 -> showResultsForMember();
+                case 3 -> competionSearch();
+                case 4 -> createCompetion();
                 case 0 -> inMenuTræner = false;
                 default -> IO.println("Ugyldigt valg. Prøv igen");
 
@@ -237,16 +238,17 @@ public class ConsoleUI {
     private void showInMenuTræner() {
         IO.println();
         IO.println("1. Vis Top 5");
-        IO.println("2. Søg efter Konkurrence");
-        IO.println("3.  Opret ny Konkurrence");
+        IO.println ("2. Vis reultater for hvert medlem");
+        IO.println("3. Søg efter Konkurrence");
+        IO.println("4. Opret ny Konkurrence"); //optional
         IO.println("0. Tilbage til hovedmenuen");
         IO.println();
     }
 
     private void Top5Menu() {
             for (Discipline discipline : Discipline.values()) {
-                printTop5(discipline, true);   // junior
-                printTop5(discipline, false);  // senior
+                printTop5(discipline, true);   // inkludere junior
+                printTop5(discipline, false);  // inkluderer senior
             }
         }
 
@@ -261,7 +263,7 @@ public class ConsoleUI {
             }
 
             if (top5.isEmpty()) {
-                IO.println("Ingen resultater");
+                IO.println("Ingen resultater for klassen");
                 return;
             }
 
@@ -272,6 +274,20 @@ public class ConsoleUI {
                         + " (" + result.getCompetition().getCompetitionName() + ")");
             }
         }
+
+    private void showResultsForMember() {
+        int id = readInt("Intast Medlemsnummer for at se resultaterne: ");
+        Member member = club.findMember(id);
+
+        if (member == null) {
+            IO.println("Der findes intet medlem med nummer " + id);
+            return;
+        }
+
+//        boolean found = false;
+//        for (Result result : glub.getresult )
+
+    }
 
 
     private void competionSearch(){
