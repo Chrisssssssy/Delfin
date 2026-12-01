@@ -37,9 +37,6 @@ public class Member {
       return status;
     }
 
-    public void setStatus(MembershipStatus status) {
-      this.status = status;
-    }
     public boolean getHasPaid() {
         return hasPaid;
     }
