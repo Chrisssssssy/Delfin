@@ -1,14 +1,17 @@
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.List;
 
 public class ConsoleUI {
     Club club;
 
     private final MemberCsvFileHandler fileHandler;
+    private final PaymentManager paymentManager;
 
-    public ConsoleUI(Club club, MemberCsvFileHandler fileHandler){
+    public ConsoleUI(Club club, MemberCsvFileHandler fileHandler, PaymentManager paymentManager){
         this.club = club;
         this.fileHandler = fileHandler;
+        this.paymentManager = paymentManager;
     }
 
     public void run (){
@@ -160,7 +163,10 @@ public class ConsoleUI {
             IO.println("Medlemmesnummer kan ikke findes");
             return;
         }
-        if (member.getHasPaid()) {
+        LocalDate today = LocalDate.now();
+        int year = today.getYear();
+
+        if (paymentManager.hasPaid(member.getMemberID(), year)) {
             IO.println("Medlemmet har allerede betalt kontigent");
             return;
         }
@@ -168,8 +174,12 @@ public class ConsoleUI {
         IO.println();
         IO.println("Medlem: " + member.getName());
         IO.println("Betalingsstatus: Ikke betalt");
-        member.markAsHasPaid();
-        saveMembers();
+        int amount = paymentManager.calculateFee(member.getAge(), member.getStatus());
+        paymentManager.registerPayment(member.getMemberID(), year, amount, today);
+        IO.println();
+        IO.println("Kontingentår: " + year);
+        IO.println("Betalt beløb: " + amount + " kr.");
+        IO.println("Betalingsdato: " + today);
         IO.println();
         IO.println("Medlemmets betaling er nu registreret");
     }
@@ -183,16 +193,16 @@ public class ConsoleUI {
             IO.println("Medlemsnummeret kan ikke findes");
             return;
         }
-        PaymentManager paymentManager = new PaymentManager();
         int fee = paymentManager.calculateFee(member.getAge(), member.getStatus());
         IO.println();
         IO.println("Medlem: " + member.getName() + "\nÅrligt kontigent: " + fee + " kr.");
     }
 
     private void showArrears() {
-        PaymentManager paymentManager = new PaymentManager();
+        LocalDate today = LocalDate.now();
+        int year = today.getYear();
 
-        List<Member> unpaidMembers = paymentManager.getUnpaidMembers(club.getMembers());
+        List<Member> unpaidMembers = paymentManager.getUnpaidMembers(club.getMembers(), year);
 
         if (unpaidMembers.isEmpty()) {
             IO.println();
@@ -210,10 +220,9 @@ public class ConsoleUI {
     }
 
     private void showExpectedIncome() {
-        PaymentManager expected = new PaymentManager();
         List<Member> members = club.getMembers();
 
-        int result = expected.calculateTotal(members);
+        int result = paymentManager.calculateTotal(members);
 
         IO.println("Samlede forventet kontigentindtægt " + result + " kr.");
     }

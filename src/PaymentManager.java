@@ -55,12 +55,12 @@ public class PaymentManager {
     }
 
     // getter til medlemmer der har betalt
-    public List<Member> getPaidMembers(List<Member> members) {
+    public List<Member> getPaidMembers(List<Member> members, int year) {
 
         List<Member> paidMembers = new ArrayList<>();
 
         for (Member member : members) {
-            if (member.getHasPaid()) {
+            if (hasPaid(member.getMemberID(), year)) {
                 paidMembers.add(member);
             }
         }
@@ -69,12 +69,12 @@ public class PaymentManager {
     }
 
     // getter til medlemmer der ikke har betalt
-    public List<Member> getUnpaidMembers(List<Member> members) {
+    public List<Member> getUnpaidMembers(List<Member> members, int year) {
 
         List<Member> unpaidMembers = new ArrayList<>();
 
         for (Member member : members) {
-            if (!member.getHasPaid()) {
+            if (!hasPaid(member.getMemberID(), year)) {
                 unpaidMembers.add(member);
             }
         }
@@ -114,6 +114,17 @@ public class PaymentManager {
         }
 
         return total;
+    }
+    public List<Member> getMembersInArrears(List<Member> members, LocalDate today) {
+        List<Member> membersInArrears = new ArrayList<>();
+
+        for (Member member : members) {
+            if (isInArrears(member.getMemberID(), today)) {
+                membersInArrears.add(member);
+            }
+        }
+
+        return membersInArrears;
     }
 
 }

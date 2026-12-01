@@ -22,7 +22,9 @@ void main() {
     }
 
     // Start programmet
-    ConsoleUI ui = new ConsoleUI(club, fileHandler);
+    PaymentManager paymentManager = new PaymentManager();
+
+    ConsoleUI ui = new ConsoleUI(club, fileHandler, paymentManager);
     ui.run();
 
     // metode der gemmer members når man lukker programmet, kan godt gemmes som en sikkerhed
