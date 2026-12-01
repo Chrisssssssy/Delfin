@@ -80,9 +80,9 @@ public class PaymentManagerTests {
     void testCalculateTotalWithThreeMembers() {
         //Arrange
         PaymentManager calculator = new PaymentManager();
-        Member member1 = new Member("Hans", 17, 13, "Junior", MembershipStatus.ACTIVE, true, LocalDate.now());
-        Member member2 = new Member("Kirsten", 35, 11, "Adult", MembershipStatus.ACTIVE, true, LocalDate.now());
-        Member member3 = new Member("Niels", 70, 12, "Old Boys", MembershipStatus.PASSIVE, true, LocalDate.now());
+        Member member1 = new Member("Hans", 17, 13, "Junior", MembershipStatus.ACTIVE, LocalDate.now());
+        Member member2 = new Member("Kirsten", 35, 11, "Adult", MembershipStatus.ACTIVE, LocalDate.now());
+        Member member3 = new Member("Niels", 70, 12, "Old Boys", MembershipStatus.PASSIVE, LocalDate.now());
 
         List<Member> members = new ArrayList<>(List.of(member1, member2, member3));
 

@@ -10,16 +10,15 @@ public class MemberCsvMapper {
       int memberID = Integer.parseInt(fields[2]);
       String swimmingLevel = fields[3];
       MembershipStatus status = MembershipStatus.valueOf(fields[4]);
-      boolean hasPaid = Boolean.parseBoolean(fields[5]);
-      LocalDate creationDate = LocalDate.parse(fields[6]);
+      LocalDate creationDate = LocalDate.parse(fields[5]);
 
-      return new Member(name, age, memberID, swimmingLevel, status, hasPaid, creationDate);
+      return new Member(name, age, memberID, swimmingLevel, status, creationDate);
 
   }
 
   public String toCsv(Member member){
       return member.getName() + delimiter + member.getAge() +
      delimiter + member.getMemberID() + delimiter  + member.getSwimmingLevel() + delimiter + member.getStatus().name()
-              + delimiter + member.getHasPaid() + delimiter + member.getCreationDate();
+               + delimiter + member.getCreationDate();
   }
 }

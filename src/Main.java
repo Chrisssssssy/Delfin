@@ -35,8 +35,23 @@ void main() {
         IO.println("Fejl ved indlæsning : " + e.getMessage());
         return;
     }
+    MemberIdFileHandler memberIdFileHandler = new MemberIdFileHandler(
+                    Path.of("data", "nextMemberID.txt"));
 
-    ConsoleUI ui = new ConsoleUI(club, fileHandler, paymentManager, paymentFileHandler);
+    try {
+        club.setNextMemberID(memberIdFileHandler.loadNextMemberID());
+        for (Payment payment : paymentManager.getPayments()) {
+            club.setNextMemberID(payment.getMemberId() + 1);
+            memberIdFileHandler.saveNextMemberID(club.getNextMemberID());
+        }
+
+    } catch (IOException | RuntimeException e) {
+        IO.println("Fejl ved indlæsning af medlemsnummer: "
+                + e.getMessage());
+        return;
+    }
+
+    ConsoleUI ui = new ConsoleUI(club, fileHandler, paymentManager, paymentFileHandler, memberIdFileHandler);
     ui.run();
 
     // metode der gemmer members når man lukker programmet, kan godt gemmes som en sikkerhed

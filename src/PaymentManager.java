@@ -8,9 +8,13 @@ public class PaymentManager {
 
     // Metode til at registrere en betaling
 
-    public void registerPayment(int memberId, int year, int amount, LocalDate paymentDate) {
+    public boolean registerPayment(int memberId, int year, int amount, LocalDate paymentDate) {
+        if (hasPaid(memberId, year)) {
+            return false;
+        }
         Payment payment = new Payment(memberId, year, amount, paymentDate);
         payments.add(payment);
+        return true;
     }
 
     // Betalingsfrist

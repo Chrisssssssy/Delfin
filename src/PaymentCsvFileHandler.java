@@ -10,6 +10,11 @@ public class PaymentCsvFileHandler {
     private final Path path;
     private final PaymentCsvMapper mapper;
 
+    public PaymentCsvFileHandler(Path path, PaymentCsvMapper mapper) {
+        this.path = path;
+        this.mapper = mapper;
+    }
+
     public List<Payment> loadPayments() throws IOException {
         List<Payment> payments = new ArrayList<>();
 

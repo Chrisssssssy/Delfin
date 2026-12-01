@@ -11,7 +11,7 @@ public class Club {
 
     public Member createMember (String name, int age, String swimmingLevel,
                                 MembershipStatus status){
-        Member member = new Member(name, age, nextMemberID , swimmingLevel, status, false, LocalDate.now());
+        Member member = new Member(name, age, nextMemberID , swimmingLevel, status, LocalDate.now());
         nextMemberID++;
         members.add(member);
         return member;
@@ -68,6 +68,12 @@ public class Club {
     }
     public void addLoadedResult(Result result) {
         results.add(result);
+    }
+    public int getNextMemberID() {
+        return nextMemberID;
+    }
+    public void setNextMemberID(int nextMemberID) {
+        this.nextMemberID = Math.max(this.nextMemberID, nextMemberID);
     }
 
 }

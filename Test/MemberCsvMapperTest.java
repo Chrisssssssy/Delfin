@@ -10,7 +10,7 @@ public class MemberCsvMapperTest {
     void testToCsv() {
         // arrange
         MemberCsvMapper mapper = new MemberCsvMapper();
-        Member member = new Member("Mikkel", 25, 100, "beginner", MembershipStatus.ACTIVE, true, LocalDate.now());
+        Member member = new Member("Mikkel", 25, 100, "beginner", MembershipStatus.ACTIVE, LocalDate.now());
 
         // act
         String result = mapper.toCsv(member);
