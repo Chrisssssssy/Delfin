@@ -7,11 +7,14 @@ public class ConsoleUI {
 
     private final MemberCsvFileHandler fileHandler;
     private final PaymentManager paymentManager;
+    private final PaymentCsvFileHandler paymentCsvFileHandler;
 
-    public ConsoleUI(Club club, MemberCsvFileHandler fileHandler, PaymentManager paymentManager){
+    public ConsoleUI(Club club, MemberCsvFileHandler fileHandler,
+                     PaymentManager paymentManager, PaymentCsvFileHandler paymentCsvFileHandler){
         this.club = club;
         this.fileHandler = fileHandler;
         this.paymentManager = paymentManager;
+        this.paymentCsvFileHandler = paymentCsvFileHandler;
     }
 
     public void run (){

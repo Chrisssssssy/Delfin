@@ -23,8 +23,20 @@ void main() {
 
     // Start programmet
     PaymentManager paymentManager = new PaymentManager();
+    PaymentCsvMapper paymentMapper = new PaymentCsvMapper();
+    PaymentCsvFileHandler paymentFileHandler =
+            new PaymentCsvFileHandler(Path.of("data", "payments.csv"), paymentMapper);
 
-    ConsoleUI ui = new ConsoleUI(club, fileHandler, paymentManager);
+    try {
+        for (Payment payment : paymentFileHandler.loadPayments()) {
+            paymentManager.addLoadedPayment(payment);
+        }
+    } catch (IOException | RuntimeException e) {
+        IO.println("Fejl ved indlæsning : " + e.getMessage());
+        return;
+    }
+
+    ConsoleUI ui = new ConsoleUI(club, fileHandler, paymentManager, paymentFileHandler);
     ui.run();
 
     // metode der gemmer members når man lukker programmet, kan godt gemmes som en sikkerhed

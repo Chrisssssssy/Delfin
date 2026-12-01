@@ -4,7 +4,7 @@ import java.util.List;
 
 public class PaymentManager {
 
-    public List<Payment> payments = new ArrayList<>();
+    private final List<Payment> payments = new ArrayList<>();
 
     // Metode til at registrere en betaling
 
@@ -22,7 +22,10 @@ public class PaymentManager {
     // metode til at returnere en liste over betalinger
 
     public List<Payment> getPayments() {
-        return payments;
+        return List.copyOf(payments);
+    }
+    public void addLoadedPayment(Payment payment) {
+        payments.add(payment);
     }
 
     //Metode til at hente betalinger for et bestemt medlem
