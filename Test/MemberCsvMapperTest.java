@@ -1,4 +1,7 @@
 import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class MemberCsvMapperTest {
@@ -7,7 +10,7 @@ public class MemberCsvMapperTest {
     void testToCsv() {
         // arrange
         MemberCsvMapper mapper = new MemberCsvMapper();
-        Member member = new Member("Mikkel", 25, 100, "beginner", MembershipStatus.ACTIVE, true);
+        Member member = new Member("Mikkel", 25, 100, "beginner", MembershipStatus.ACTIVE, true, LocalDate.now());
 
         // act
         String result = mapper.toCsv(member);

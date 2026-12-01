@@ -1,3 +1,4 @@
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -7,11 +8,15 @@ public class PaymentManager {
 
     // Metode til at registrere en betaling
 
-    public void registerPayment(int memberId, int year, int amount) {
-        Payment payment = new Payment(memberId, year, amount);
+    public void registerPayment(int memberId, int year, int amount, LocalDate paymentDate) {
+        Payment payment = new Payment(memberId, year, amount, paymentDate);
         payments.add(payment);
     }
 
+    // Betalingsfrist
+    public LocalDate getDueDate(int year) {
+        return LocalDate.of(year, 1, 1);
+    }
 
 
     // metode til at returnere en liste over betalinger
@@ -30,6 +35,23 @@ public class PaymentManager {
             }
         }
         return result;
+    }
+
+    public boolean hasPaid(int memberId, int year) {
+        List<Payment> memberPayments = getPaymentsForMember(memberId);
+        for (Payment payment : memberPayments) {
+            if (payment.getYear() == year) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean isInArrears(int memberId, LocalDate today) {
+        int year = today.getYear();
+        LocalDate dueDate = getDueDate(year);
+
+        return today.isAfter(dueDate) && !hasPaid(memberId, year);
     }
 
     // getter til medlemmer der har betalt
