@@ -161,19 +161,30 @@ public class ConsoleUI {
             IO.println("Medlemmesnummer kan ikke findes");
             return;
         }
-        if (member.getHasPaid()) {
-            IO.println("Medlemmet har allerede betalt kontigent");
+        PaymentManager paymentManager = new PaymentManager();
+        int currentYear = java.time.Year.now().getValue();
+
+        if (paymentManager.hasPaidForYear(id, currentYear)) {
+            IO.println("Medlemmet har allerede betalt for " + currentYear);
             return;
         }
 
-            IO.println();
-            IO.println("Medlem: " + member.getName());
-            IO.println("Betalingsstatus: Ikke betalt");
-            member.markAsHasPaid();
-            saveMembers();
-            IO.println();
-            IO.println("Medlemmets betaling er nu registreret");
-        }
+        int fee = paymentManager.calculateFee(member.getAge(), member.getStatus());
+
+        IO.println();
+        IO.println("Medlem: " + member.getName());
+        IO.println("År: " + currentYear);
+        IO.println("Kontingent: " + fee + " kr.");
+        IO.println();
+
+
+        paymentManager.registerPayment(id, currentYear, fee);
+
+
+        member.markAsHasPaid();
+
+        IO.println("Betaling er nu registreret for " + currentYear);
+    }
 
 
     private void showMemberFee() {
@@ -193,21 +204,22 @@ public class ConsoleUI {
     private void showArrears() {
         PaymentManager paymentManager = new PaymentManager();
 
-        List<Member> unpaidMembers = paymentManager.getUnpaidMembers(club.getMembers());
+
+        List<Member> unpaidMembers = paymentManager.getUnpaidMembersThisYear(club.getMembers());
 
         if (unpaidMembers.isEmpty()) {
             IO.println();
-            IO.println("Ingen medlemmer er i restance");
+            IO.println("Ingen medlemmer er i restance for " + java.time.Year.now().getValue());
             return;
         }
-        for (Member member: unpaidMembers) {
+
+        for (Member member : unpaidMembers) {
             IO.println();
             IO.println("Navn: " + member.getName());
             IO.println("Medlemsnummer: " + member.getMemberID());
             int fee = paymentManager.calculateFee(member.getAge(), member.getStatus());
-            IO.println("Skyldigt kontigent: " + fee + " kr.");
+            IO.println("Skyldigt kontingent: " + fee + " kr.");
         }
-
     }
 
     private void showExpectedIncome() {
