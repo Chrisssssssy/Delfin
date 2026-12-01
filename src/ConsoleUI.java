@@ -84,7 +84,6 @@ public class ConsoleUI {
             age = readInt("Alder: ");
         }
 
-        String swimmingStyle = IO.readln("Svømmestil (Crawl/Bryst/Ryg/Butterfly): ");
         String swimmingLevel = IO.readln("Svømmeniveau (Motionist/Konkurrence): ");
 
         // Membershipstatus oprettes nu i en anden metode da, den også skal bruges i medlemsmenu'
@@ -175,22 +174,18 @@ public class ConsoleUI {
         LocalDate today = LocalDate.now();
         int year = today.getYear();
 
-        if (paymentManager.hasPaid(member.getMemberID(), year)) {
-            IO.println("Medlemmet har allerede betalt kontigent");
-            return;
-        }
-
         IO.println();
         IO.println("Medlem: " + member.getName());
         IO.println("Betalingsstatus: Ikke betalt");
         int amount = paymentManager.calculateFee(member.getAge(), member.getStatus());
-        paymentManager.registerPayment(member.getMemberID(), year, amount, today);
         boolean registered = paymentManager.registerPayment(member.getMemberID(), year, amount, today);
         if (registered == false) {
             IO.println("Medlemmet har allerede betalt kontigent for " + year);
             return;
         }
         if (!savePayments()) {
+            paymentManager.removePayment(member.getMemberID(), year);
+            IO.println("Betalingen blev ikke gemt. Prøv igen.");
             return;
         }
         IO.println();

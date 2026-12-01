@@ -16,6 +16,10 @@ public class PaymentManager {
         payments.add(payment);
         return true;
     }
+    public void removePayment(int memberId, int year) {
+        payments.removeIf(payment -> payment.getMemberId() == memberId
+        && payment.getYear() == year);
+    }
 
     // Betalingsfrist
     public LocalDate getDueDate(int year) {

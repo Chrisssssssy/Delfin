@@ -42,8 +42,8 @@ void main() {
         club.setNextMemberID(memberIdFileHandler.loadNextMemberID());
         for (Payment payment : paymentManager.getPayments()) {
             club.setNextMemberID(payment.getMemberId() + 1);
-            memberIdFileHandler.saveNextMemberID(club.getNextMemberID());
         }
+        memberIdFileHandler.saveNextMemberID(club.getNextMemberID());
 
     } catch (IOException | RuntimeException e) {
         IO.println("Fejl ved indlæsning af medlemsnummer: "
