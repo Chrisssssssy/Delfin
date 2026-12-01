@@ -1,14 +1,23 @@
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.List;
 
 public class ConsoleUI {
     Club club;
 
     private final MemberCsvFileHandler fileHandler;
+    private final PaymentManager paymentManager;
+    private final PaymentCsvFileHandler paymentFileHandler;
+    private final MemberIdFileHandler memberIdFileHandler;
 
-    public ConsoleUI(Club club, MemberCsvFileHandler fileHandler){
+    public ConsoleUI(Club club, MemberCsvFileHandler fileHandler,
+                     PaymentManager paymentManager, PaymentCsvFileHandler paymentFileHandler,
+                     MemberIdFileHandler memberIdFileHandler){
         this.club = club;
         this.fileHandler = fileHandler;
+        this.paymentManager = paymentManager;
+        this.paymentFileHandler = paymentFileHandler;
+        this.memberIdFileHandler = memberIdFileHandler;
     }
 
     public void run (){
@@ -75,7 +84,6 @@ public class ConsoleUI {
             age = readInt("Alder: ");
         }
 
-        String swimmingStyle = IO.readln("Svømmestil (Crawl/Bryst/Ryg/Butterfly): ");
         String swimmingLevel = IO.readln("Svømmeniveau (Motionist/Konkurrence): ");
 
         // Membershipstatus oprettes nu i en anden metode da, den også skal bruges i medlemsmenu'
@@ -85,6 +93,9 @@ public class ConsoleUI {
 //        SwimmerType type = SwimmerType.valueOf(
 //                IO.readln("MOTIONIST/KONKURRENCE").trim().toUpperCase());
 
+        if (!reserveNextMemberID()) {
+            return;
+        }
         Member member = club.createMember(name, age, swimmingLevel, status);
         saveMembers();
         IO.println();
@@ -160,16 +171,27 @@ public class ConsoleUI {
             IO.println("Medlemmesnummer kan ikke findes");
             return;
         }
-        if (member.getHasPaid()) {
-            IO.println("Medlemmet har allerede betalt kontigent");
-            return;
-        }
+        LocalDate today = LocalDate.now();
+        int year = today.getYear();
 
         IO.println();
         IO.println("Medlem: " + member.getName());
         IO.println("Betalingsstatus: Ikke betalt");
-        member.markAsHasPaid();
-        saveMembers();
+        int amount = paymentManager.calculateFee(member.getAge(), member.getStatus());
+        boolean registered = paymentManager.registerPayment(member.getMemberID(), year, amount, today);
+        if (registered == false) {
+            IO.println("Medlemmet har allerede betalt kontigent for " + year);
+            return;
+        }
+        if (!savePayments()) {
+            paymentManager.removePayment(member.getMemberID(), year);
+            IO.println("Betalingen blev ikke gemt. Prøv igen.");
+            return;
+        }
+        IO.println();
+        IO.println("Kontingentår: " + year);
+        IO.println("Betalt beløb: " + amount + " kr.");
+        IO.println("Betalingsdato: " + today);
         IO.println();
         IO.println("Medlemmets betaling er nu registreret");
     }
@@ -183,16 +205,15 @@ public class ConsoleUI {
             IO.println("Medlemsnummeret kan ikke findes");
             return;
         }
-        PaymentManager paymentManager = new PaymentManager();
         int fee = paymentManager.calculateFee(member.getAge(), member.getStatus());
         IO.println();
         IO.println("Medlem: " + member.getName() + "\nÅrligt kontigent: " + fee + " kr.");
     }
 
     private void showArrears() {
-        PaymentManager paymentManager = new PaymentManager();
+        LocalDate today = LocalDate.now();
 
-        List<Member> unpaidMembers = paymentManager.getUnpaidMembers(club.getMembers());
+        List<Member> unpaidMembers = paymentManager.getMembersInArrears(club.getMembers(), today);
 
         if (unpaidMembers.isEmpty()) {
             IO.println();
@@ -210,10 +231,9 @@ public class ConsoleUI {
     }
 
     private void showExpectedIncome() {
-        PaymentManager expected = new PaymentManager();
         List<Member> members = club.getMembers();
 
-        int result = expected.calculateTotal(members);
+        int result = paymentManager.calculateTotal(members);
 
         IO.println("Samlede forventet kontigentindtægt " + result + " kr.");
     }
@@ -279,6 +299,9 @@ public class ConsoleUI {
         // Membershipstatus oprettes nu i en anden metode da, den også skal bruges i medlemsmenu'
         MembershipStatus status = chooseMembershipStatus();
 
+        if (!reserveNextMemberID()) {
+            return;
+        }
         Member member = club.createMember(name, age, swimmingLevel, status);
         saveMembers();
         IO.println();
@@ -386,6 +409,25 @@ public class ConsoleUI {
             IO.println("Medlemmer gemt!");
         } catch (IOException e) {
             IO.println("Fejl ved gemning: " + e.getMessage());
+        }
+    }
+    private boolean savePayments() {
+        try {
+            paymentFileHandler.savePayments(paymentManager.getPayments());
+            IO.println("Betaling gemt!");
+            return true;
+        } catch (IOException e) {
+            IO.println("Fejl ved gemning: " + e.getMessage());
+            return false;
+        }
+    }
+    private boolean reserveNextMemberID() {
+        try {
+            memberIdFileHandler.saveNextMemberID(club.getNextMemberID() + 1);
+            return true;
+        } catch (IOException e) {
+            IO.println("Fejl ved gemning af medlemsnummer: " + e.getMessage());
+            return false;
         }
     }
 }
