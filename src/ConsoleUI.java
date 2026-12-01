@@ -225,6 +225,8 @@ public class ConsoleUI {
             int choice = readInt("Indtast valg ");
             switch (choice){
                 case 1 -> Top5Menu();
+                case 2 -> competionSearch();
+                case 3 -> createCompetion();
                 case 0 -> inMenuTræner = false;
                 default -> IO.println("Ugyldigt valg. Prøv igen");
 
@@ -235,12 +237,53 @@ public class ConsoleUI {
     private void showInMenuTræner() {
         IO.println();
         IO.println("1. Vis Top 5");
+        IO.println("2. Søg efter Konkurrence");
+        IO.println("3.  Opret ny Konkurrence");
         IO.println("0. Tilbage til hovedmenuen");
         IO.println();
     }
 
     private void Top5Menu() {
+            for (Discipline discipline : Discipline.values()) {
+                printTop5(discipline, true);   // junior
+                printTop5(discipline, false);  // senior
+            }
+        }
+
+        private void printTop5(Discipline discipline, boolean junior) {
+            List<Result> top5 = club.getTop5(discipline, junior);
+
+            IO.println();
+            if (junior) {
+                IO.println(discipline + " / Junior");
+            } else {
+                IO.println(discipline + " / Senior");
+            }
+
+            if (top5.isEmpty()) {
+                IO.println("Ingen resultater");
+                return;
+            }
+
+            for (int i = 0; i < top5.size(); i++) {
+                Result result = top5.get(i);
+                IO.println((i + 1) + ". " + result.getMember().getName()
+                        + " - " + result.getPlacering() + ". plads"
+                        + " (" + result.getCompetition().getCompetitionName() + ")");
+            }
+        }
+
+
+    private void competionSearch(){
+
     }
+
+    private void createCompetion(){
+
+    }
+
+
+
 
     private void introMemberMenu() {
         boolean inIntroMemberMenu = true;

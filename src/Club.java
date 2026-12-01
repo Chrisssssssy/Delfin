@@ -1,5 +1,7 @@
 import java.util.ArrayList;
 import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.List;
 
 
 public class Club {
@@ -68,6 +70,28 @@ public class Club {
     }
     public void addLoadedResult(Result result) {
         results.add(result);
+    }
+
+    public List<Result> getTop5 (Discipline discipline, boolean junior){
+        List<Result> bestResults = new ArrayList<>();
+
+        for (Result result : results){
+            if (result.getDiscipline() != discipline){
+                continue;
+            }
+            if ((result.getMember().getAge() < 18) != junior){
+                continue;
+            }
+
+            if (result.getCompetition() == null){
+                continue;
+            }
+        }
+
+        bestResults.sort(Comparator.comparingInt(Result::getPlacering));
+
+        return new ArrayList<>(bestResults.subList(0, Math.min(5, bestResults.size())));
+
     }
 
 }
