@@ -272,7 +272,7 @@ public class ConsoleUI {
                 IO.println((i + 1) + ". " + result.getMember().getName()
                         + " - " + result.getPlacering() + ". plads"
                         + " (" + result.getCompetition().getCompetitionName() + ")");
-            }
+            } // Refaktoreres i toString til result/
         }
 
     private void showResultsForMember() {
@@ -284,8 +284,16 @@ public class ConsoleUI {
             return;
         }
 
-//        boolean found = false;
-//        for (Result result : glub.getresult )
+//
+
+
+
+
+
+
+//        for (Result result : glub.getresult()){
+//            if  member Members
+
 
     }
 
