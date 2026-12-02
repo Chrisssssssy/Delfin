@@ -5,12 +5,14 @@ public class Competition {
    private String competitionPlace;
    private LocalDate competitionDate;
    private int competitionID;
+   private int competitionPlacering;
 
-    public Competition(String competitionName, String competitionPlace, LocalDate competitionDate, int competitionID){
+    public Competition(String competitionName, String competitionPlace, LocalDate competitionDate, int competitionID, int competitionPlacering){
      this.competitionName = competitionName;
      this.competitionPlace = competitionPlace;
      this.competitionDate = competitionDate;
      this.competitionID = competitionID;
+     this.competitionPlacering = competitionPlacering;
     }
 
     public String getCompetitionName(){
@@ -27,5 +29,9 @@ public class Competition {
 
     public int getCompetitionID() {
         return competitionID;
+    }
+
+    public int getCompetitionPlacering() {
+        return competitionPlacering;
     }
 }
