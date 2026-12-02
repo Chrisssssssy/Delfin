@@ -1,7 +1,4 @@
 void main() {
-//Member member = new Member("Peter", 24,9986,"rygsvømning", "Nybegynder");
-//
-//IO.println(member);
 
 
     Club club = new Club();
@@ -53,7 +50,6 @@ void main() {
 
     ConsoleUI ui = new ConsoleUI(club, fileHandler, paymentManager, paymentFileHandler, memberIdFileHandler);
     ui.run();
-
     // metode der gemmer members når man lukker programmet, kan godt gemmes som en sikkerhed
     // men er implementeret i console
     try {

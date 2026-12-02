@@ -213,6 +213,11 @@ public class ConsoleUI {
     private void showArrears() {
         LocalDate today = LocalDate.now();
 
+        IO.println();
+        IO.println("========== Restanceliste ==========");
+        IO.println("Kontigentår: " + today.getYear());
+        IO.println("Dags dato: " + today);
+
         List<Member> unpaidMembers = paymentManager.getMembersInArrears(club.getMembers(), today);
 
         if (unpaidMembers.isEmpty()) {
@@ -224,9 +229,16 @@ public class ConsoleUI {
             IO.println();
             IO.println("Navn: " + member.getName());
             IO.println("Medlemsnummer: " + member.getMemberID());
+            IO.println("Medlemsstatus: " + member.getStatus());
             int fee = paymentManager.calculateFee(member.getAge(), member.getStatus());
             IO.println("Skyldigt kontigent: " + fee + " kr.");
         }
+        IO.println();
+        IO.println("Antal medlemmer i restance: " + unpaidMembers.size());
+
+        int totalArrears = paymentManager.calculateTotal(unpaidMembers);
+
+        IO.println("Samlet skyldig kontingent: " + totalArrears + " kr.");
 
     }
 
