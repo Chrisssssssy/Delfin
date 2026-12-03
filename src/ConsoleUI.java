@@ -40,13 +40,14 @@ public class ConsoleUI {
     }
 
     private void showMainMenu (){
-        IO.println();
+        printHeader("DELFINEN - HOVEDMENU");
         IO.println("1. Formand");
         IO.println("2. Kasserer");
         IO.println("3. Træner");
         IO.println("4. Medlem");
-        IO.println("0. Afslut");
         IO.println();
+        IO.println("0. Afslut");
+        printDivider();
 
 
     }
@@ -68,12 +69,13 @@ public class ConsoleUI {
     }
 
     private void showInMenuFormand() {
-        IO.println();
+        printHeader("FORMAND - MEDLEMMER");
         IO.println("1. Registrer medlem");
         IO.println("2. Vis medlemmer");
         IO.println("3. slet medlem");
-        IO.println("0. Tilbage til hovedmenuen");
         IO.println();
+        IO.println("0. Tilbage til hovedmenuen");
+        printDivider();
     }
 
     private void createMember() {
@@ -104,19 +106,17 @@ public class ConsoleUI {
     }
 
     private void showMember() {
+        printHeader("MEDLEMSOVERSIGT");
+        IO.println("Antal registrerede medlemmer: " + club.getMembers().size());
         if (club.getMembers().isEmpty()){
             IO.println("Der er ingen registrerede medlemmer");
             return;
         }
 
+
         for (Member member : club.getMembers()){
-            IO.println();
-            IO.println("Medlemsnummer: " + member.getMemberID());
-            IO.println("Navn: " + member.getName());
-            IO.println("Alder: " + member.getAge());
-            IO.println("Svømmeniveau: " + member.getSwimmingLevel());
-            IO.println("Medlemsstatus: " + member.getStatus());
-            IO.println();
+        printDivider();
+        printMemberDetails(member);
         }
 
     }
@@ -154,17 +154,20 @@ public class ConsoleUI {
     }
 
     private void showInMenuKasserer() {
-        IO.println();
+        printHeader("KASSERER - ØKONOMI");
         IO.println("1. Forventet kontingent i alt");
         IO.println("2. Restanceliste");
         IO.println("3. Registrer betaling");
         IO.println("4. Beregn et medlems kontigent");
-        IO.println("0. Tilbage til hovedmenuen");
         IO.println();
+        IO.println("0. Tilbage til hovedmenuen");
+        printDivider();
     }
 
     private void registerPayment() {
+        printHeader("REGISTRER BETALING");
         int id = readInt("Indtast medlemsnummer: ");
+        IO.println();
         Member member = club.findMember(id);
 
         if (member == null) {
@@ -174,12 +177,9 @@ public class ConsoleUI {
         LocalDate today = LocalDate.now();
         int year = today.getYear();
 
-        IO.println();
-        IO.println("Medlem: " + member.getName());
-        IO.println("Betalingsstatus: Ikke betalt");
         int amount = paymentManager.calculateFee(member.getAge(), member.getStatus());
         boolean registered = paymentManager.registerPayment(member.getMemberID(), year, amount, today);
-        if (registered == false) {
+        if (!registered) {
             IO.println("Medlemmet har allerede betalt kontigent for " + year);
             return;
         }
@@ -188,57 +188,71 @@ public class ConsoleUI {
             IO.println("Betalingen blev ikke gemt. Prøv igen.");
             return;
         }
-        IO.println();
-        IO.println("Kontingentår: " + year);
+        printDivider();
+        IO.println("BETALING REGISTRERET");
+        IO.println("Medlem: " + member.getName());
+        IO.println("Medlemsnummer: " + member.getMemberID());
+        IO.println("kontigentår: " + year);
         IO.println("Betalt beløb: " + amount + " kr.");
         IO.println("Betalingsdato: " + today);
-        IO.println();
-        IO.println("Medlemmets betaling er nu registreret");
+        printDivider();
     }
 
 
     private void showMemberFee() {
+        printHeader("MEDLEMSKONTIGENT");
         int id = readInt("Indtast medlemsnummer: ");
         Member member = club.findMember(id);
+        IO.println();
 
         if (member == null) {
             IO.println("Medlemsnummeret kan ikke findes");
             return;
         }
         int fee = paymentManager.calculateFee(member.getAge(), member.getStatus());
+        printDivider();
+        IO.println("Medlem: " + member.getName());
+        IO.println("Medlemsnummer: " + member.getMemberID());
+        IO.println("Alder: " + member.getAge());
+        IO.println("Medlemsstatus: " + formatMembershipStatus(member.getStatus()));
         IO.println();
-        IO.println("Medlem: " + member.getName() + "\nÅrligt kontigent: " + fee + " kr.");
+        IO.println("Arligt kontingent: " + fee + " kr.");
+        printDivider();
     }
 
     private void showArrears() {
         LocalDate today = LocalDate.now();
 
-        IO.println();
-        IO.println("========== Restanceliste ==========");
+        printHeader("RESTANCELISTE");
         IO.println("Kontigentår: " + today.getYear());
         IO.println("Dags dato: " + today);
+        printDivider();
 
         List<Member> unpaidMembers = paymentManager.getMembersInArrears(club.getMembers(), today);
 
         if (unpaidMembers.isEmpty()) {
-            IO.println();
+            printDivider();
             IO.println("Ingen medlemmer er i restance");
+            printDivider();
             return;
         }
         for (Member member: unpaidMembers) {
-            IO.println();
             IO.println("Navn: " + member.getName());
             IO.println("Medlemsnummer: " + member.getMemberID());
-            IO.println("Medlemsstatus: " + member.getStatus());
+            IO.println("Medlemsstatus: " + formatMembershipStatus(member.getStatus()));
             int fee = paymentManager.calculateFee(member.getAge(), member.getStatus());
             IO.println("Skyldigt kontigent: " + fee + " kr.");
+            printDivider();
         }
+        IO.println();
+        IO.println("SAMLET OVERSIGT");
         IO.println();
         IO.println("Antal medlemmer i restance: " + unpaidMembers.size());
 
         int totalArrears = paymentManager.calculateTotal(unpaidMembers);
 
         IO.println("Samlet skyldig kontingent: " + totalArrears + " kr.");
+        IO.println("========================================");
 
     }
 
@@ -247,7 +261,13 @@ public class ConsoleUI {
 
         int result = paymentManager.calculateTotal(members);
 
-        IO.println("Samlede forventet kontigentindtægt " + result + " kr.");
+        printHeader("FORVENTET KONTIGENTINDTÆGT");
+        IO.println("Kontigentår: " + LocalDate.now().getYear());
+        IO.println("Antal medlemmer: " + members.size());
+        IO.println();
+        printDivider();
+        IO.println("Samlede forventet indtægt " + result + " kr.");
+        printDivider();
     }
 
     public void TrænerMenu (){
@@ -257,6 +277,8 @@ public class ConsoleUI {
             int choice = readInt("Indtast valg ");
             switch (choice){
                 case 1 -> Top5Menu();
+                case 2 -> competionSearch();
+                case 3 -> createCompetion();
                 case 0 -> inMenuTræner = false;
                 default -> IO.println("Ugyldigt valg. Prøv igen");
 
@@ -265,14 +287,56 @@ public class ConsoleUI {
     }
 
     private void showInMenuTræner() {
-        IO.println();
+        printHeader("TRÆNER - RESULTATER");
         IO.println("1. Vis Top 5");
-        IO.println("0. Tilbage til hovedmenuen");
+        IO.println("2. Søg efter Konkurrence");
+        IO.println("3.  Opret ny Konkurrence");
         IO.println();
+        IO.println("0. Tilbage til hovedmenuen");
+        printDivider();
     }
 
     private void Top5Menu() {
+            for (Discipline discipline : Discipline.values()) {
+                printTop5(discipline, true);   // junior
+                printTop5(discipline, false);  // senior
+            }
+        }
+
+        private void printTop5(Discipline discipline, boolean junior) {
+            List<Result> top5 = club.getTop5(discipline, junior);
+
+            IO.println();
+            if (junior) {
+                IO.println(discipline + " / Junior");
+            } else {
+                IO.println(discipline + " / Senior");
+            }
+
+            if (top5.isEmpty()) {
+                IO.println("Ingen resultater");
+                return;
+            }
+
+            for (int i = 0; i < top5.size(); i++) {
+                Result result = top5.get(i);
+                IO.println((i + 1) + ". " + result.getMember().getName()
+                        + " - " + result.getPlacering() + ". plads"
+                        + " (" + result.getCompetition().getCompetitionName() + ")");
+            }
+        }
+
+
+    private void competionSearch(){
+
     }
+
+    private void createCompetion(){
+
+    }
+
+
+
 
     private void introMemberMenu() {
         boolean inIntroMemberMenu = true;
@@ -292,10 +356,12 @@ public class ConsoleUI {
     }
 
     private void showInIntroMemberMenu() {
+        printHeader("DELFINEN - MEDLEMSPORTAL");
         IO.println("1. Opret dig som medlem");
         IO.println("2. Login som medlem");
-        IO.println("0. Tilbage til hovedmenuen");
         IO.println();
+        IO.println("0. Tilbage til hovedmenuen");
+        printDivider();
     }
 
     private void createMemberByMember() {
@@ -355,14 +421,17 @@ public class ConsoleUI {
 
 
     private void showInMenuMember() {
+        printHeader("MIN MEDLEMSPROFIL");
         IO.println("1. Se medlemsstatus");
         IO.println("2. Skift medlemsstatus");
-        IO.println("0. Gå tilbage");
         IO.println();
+        IO.println("0. Gå tilbage");
+        printDivider();
+
     }
 
     private void showStatusForMember(Member member) {
-        IO.println("Nuværende status: " + member.getStatus());
+        IO.println("Nuværende status: " + formatMembershipStatus(member.getStatus()));
         IO.println();
     }
 
@@ -378,15 +447,18 @@ public class ConsoleUI {
         saveMembers();
 
         IO.println();
-        IO.println("Din medlemsstatus er nu ændret til: " + member.getStatus());
+        IO.println("Din medlemsstatus er nu ændret til: " + formatMembershipStatus(member.getStatus()));
         IO.println();
     }
 
     //Metode som bliver brugt til at sætte medlemsstatus
+
     private MembershipStatus chooseMembershipStatus() {
+        printHeader("VÆLG MEDLEMSSTATUS");
         IO.println("Vælg medlemsstatus");
         IO.println("1. Aktiv");
         IO.println("2. Passiv");
+        IO.println();
 
         int statusChoice = readInt("Indtast valg: ");
 
@@ -402,6 +474,27 @@ public class ConsoleUI {
         }
         return status;
     }
+    //Metode til at lave streger for at gøre Menu mere overskuelig
+    private void printHeader(String title) {
+        IO.println();
+        IO.println("========================================");
+        IO.println("   " + title);
+        IO.println("========================================");
+        IO.println();
+    }
+    //metode til at lave en divider
+    private void printDivider() {
+        IO.println("----------------------------------------");
+    }
+    //metode til at vise medlems oplysninger
+    private void printMemberDetails(Member member) {
+        IO.println("Medlemsnummer: " + member.getMemberID());
+        IO.println("Navn: " + member.getName());
+        IO.println("Alder: " + member.getAge());
+        IO.println("Svømmeniveau: " + member.getSwimmingLevel());
+        IO.println("Medlemsstatus: " + formatMembershipStatus(member.getStatus()));
+    }
+
 
     //Metode der erstater Integer.parseInt(IO.readln()) for at lave en mere generel at fange andet end tal
     private int readInt(String prompt) {
@@ -440,6 +533,14 @@ public class ConsoleUI {
         } catch (IOException e) {
             IO.println("Fejl ved gemning af medlemsnummer: " + e.getMessage());
             return false;
+        }
+    }
+    //Metode til at oversætte enum med active og passiv til dansk
+    private String formatMembershipStatus(MembershipStatus status) {
+        if (status == MembershipStatus.ACTIVE) {
+            return "Aktiv";
+        } else {
+            return "Passiv";
         }
     }
 }
