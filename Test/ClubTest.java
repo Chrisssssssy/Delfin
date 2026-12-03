@@ -20,16 +20,16 @@ class ClubTest {
 
     @Test
     void sorteresEfterPlacering() {
-        Member malthe = club.createMember("Malthe", 15, "Konkurrence", MembershipStatus.ACTIVE);
-        Member chris = club.createMember("Chris", 15, "Konkurrence", MembershipStatus.ACTIVE);
-        Member peder = club.createMember("Peder", 15, "Konkurrence", MembershipStatus.ACTIVE);
+        Member malthe = club.createMember("Malthe", 25, "Konkurrence", MembershipStatus.ACTIVE);
+        Member chris = club.createMember("Chris", 25, "Konkurrence", MembershipStatus.ACTIVE);
+        Member peder = club.createMember("Peder", 25, "Konkurrence", MembershipStatus.ACTIVE);
 
 
         club.createResult(chris, Discipline.CRAWL, beachSwim, 3);
         club.createResult(malthe, Discipline.CRAWL, beachSwim, 1);
         club.createResult(peder, Discipline.CRAWL, beachSwim, 2);
 
-        List<Result> top5 = club.getTop5(Discipline.CRAWL, true);
+        List<Result> top5 = club.getTop5(Discipline.CRAWL, false);
 
         assertEquals("Malthe", top5.get(0).getMember().getName());
         assertEquals("Peder", top5.get(1).getMember().getName());
