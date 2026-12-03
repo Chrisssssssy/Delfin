@@ -1,23 +1,39 @@
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 public class PaymentManager {
 
-    public List<Payment> payments = new ArrayList<>();
+    private final List<Payment> payments = new ArrayList<>();
 
     // Metode til at registrere en betaling
 
-    public void registerPayment(int memberId, int year, int amount) {
-        Payment payment = new Payment(memberId, year, amount);
+    public boolean registerPayment(int memberId, int year, int amount, LocalDate paymentDate) {
+        if (hasPaid(memberId, year)) {
+            return false;
+        }
+        Payment payment = new Payment(memberId, year, amount, paymentDate);
         payments.add(payment);
+        return true;
+    }
+    public void removePayment(int memberId, int year) {
+        payments.removeIf(payment -> payment.getMemberId() == memberId
+        && payment.getYear() == year);
     }
 
+    // Betalingsfrist
+    public LocalDate getDueDate(int year) {
+        return LocalDate.of(year, 1, 1);
+    }
 
 
     // metode til at returnere en liste over betalinger
 
     public List<Payment> getPayments() {
-        return payments;
+        return List.copyOf(payments);
+    }
+    public void addLoadedPayment(Payment payment) {
+        payments.add(payment);
     }
 
     //Metode til at hente betalinger for et bestemt medlem
@@ -32,13 +48,38 @@ public class PaymentManager {
         return result;
     }
 
+    public boolean hasPaid(int memberId, int year) {
+        List<Payment> memberPayments = getPaymentsForMember(memberId);
+        for (Payment payment : memberPayments) {
+            if (payment.getYear() == year) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean isInArrears(Member member, LocalDate today) {
+        int year = today.getYear();
+        LocalDate dueDate = getDueDate(year);
+        LocalDate creationDate = member.getCreationDate();
+
+        if (today.isBefore(creationDate)) {
+            return false;
+        }
+        if (creationDate.isAfter(dueDate)) {
+            dueDate = creationDate;
+        }
+
+        return today.isAfter(dueDate) && !hasPaid(member.getMemberID(), year);
+    }
+
     // getter til medlemmer der har betalt
-    public List<Member> getPaidMembers(List<Member> members) {
+    public List<Member> getPaidMembers(List<Member> members, int year) {
 
         List<Member> paidMembers = new ArrayList<>();
 
         for (Member member : members) {
-            if (member.getHasPaid()) {
+            if (hasPaid(member.getMemberID(), year)) {
                 paidMembers.add(member);
             }
         }
@@ -47,12 +88,12 @@ public class PaymentManager {
     }
 
     // getter til medlemmer der ikke har betalt
-    public List<Member> getUnpaidMembers(List<Member> members) {
+    public List<Member> getUnpaidMembers(List<Member> members, int year) {
 
         List<Member> unpaidMembers = new ArrayList<>();
 
         for (Member member : members) {
-            if (!member.getHasPaid()) {
+            if (!hasPaid(member.getMemberID(), year)) {
                 unpaidMembers.add(member);
             }
         }
@@ -92,6 +133,17 @@ public class PaymentManager {
         }
 
         return total;
+    }
+    public List<Member> getMembersInArrears(List<Member> members, LocalDate today) {
+        List<Member> membersInArrears = new ArrayList<>();
+
+        for (Member member : members) {
+            if (isInArrears(member, today)) {
+                membersInArrears.add(member);
+            }
+        }
+
+        return membersInArrears;
     }
 
 }

@@ -1,5 +1,6 @@
 import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -12,7 +13,7 @@ public class testSaveAndLoadMembers {
         MemberCsvMapper mapper = new MemberCsvMapper();
         MemberCsvFileHandler handler = new MemberCsvFileHandler(file, mapper);
 
-        Member member = new Member("Mikkel", 25, 100, "beginner", MembershipStatus.ACTIVE, true);
+        Member member = new Member("Mikkel", 25, 100, "beginner", MembershipStatus.ACTIVE, LocalDate.now());
         List<Member> membersToSave = List.of(member);
 
         // act

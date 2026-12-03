@@ -15,7 +15,7 @@ class ClubTest {
     @BeforeEach
     void setup(){
         club = new Club();
-        beachSwim = new Competition("Beach Swim", "København", LocalDate.of(2026, 07, 10),1);
+        beachSwim = new Competition("Beach Swim", "København", LocalDate.of(2026, 07, 10),1, 1);
     }
 
     @Test
