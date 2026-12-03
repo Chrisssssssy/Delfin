@@ -86,8 +86,8 @@ public class Club {
             if (result.getCompetition() == null){
                 continue;
             }
+            bestResults.add(result);
         }
-
         bestResults.sort(Comparator.comparingInt(Result::getPlacering));
 
         return new ArrayList<>(bestResults.subList(0, Math.min(5, bestResults.size())));
