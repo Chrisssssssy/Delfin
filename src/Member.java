@@ -27,7 +27,7 @@ public class Member {
     }
 
     public int getAge() {
-        return age;
+        return getCurrentAge();
     }
 
     public int getCurrentAge() {

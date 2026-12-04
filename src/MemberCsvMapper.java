@@ -7,11 +7,16 @@ public class MemberCsvMapper {
       String[] fields = line.split(delimiter, -1);
       String name = fields[0];
       int age = Integer.parseInt(fields[1]);
-      LocalDate birthDate = fields[2].isBlank() ? null : LocalDate.parse(fields[2]);
       int memberID = Integer.parseInt(fields[2]);
       String swimmingLevel = fields[3];
       MembershipStatus status = MembershipStatus.valueOf(fields[4]);
       LocalDate creationDate = LocalDate.parse(fields[5]);
+
+      LocalDate birthDate = null;
+
+      if (fields.length > 6 && !fields[6].isBlank()) {
+          birthDate = LocalDate.parse(fields[6]);
+      }
 
       return new Member(name, age, birthDate, memberID, swimmingLevel, status, creationDate);
 
@@ -21,6 +26,6 @@ public class MemberCsvMapper {
       String birthDateStr = member.getBirthDate() != null ? member.getBirthDate().toString() : "";
       return member.getName() + delimiter + member.getAge() +
      delimiter + member.getMemberID() + delimiter  + member.getSwimmingLevel() + delimiter + member.getStatus().name()
-               + delimiter + member.getCreationDate();
+               + delimiter + member.getCreationDate() + delimiter + birthDateStr;
   }
 }
