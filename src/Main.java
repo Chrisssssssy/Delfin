@@ -1,32 +1,73 @@
 void main() {
-
-
     Club club = new Club();
 
-    MemberCsvMapper mapper = new MemberCsvMapper();
+    MemberCsvMapper memberMapper = new MemberCsvMapper();
+    CompetitionCsvMapper competitionMapper = new CompetitionCsvMapper();
 
-    MemberCsvFileHandler fileHandler = new MemberCsvFileHandler
-            (Path.of("data", "members.csv"), mapper);
+    MemberCsvFileHandler memberFileHandler = new MemberCsvFileHandler(
+            Path.of("data", "members.csv"), memberMapper);
+    CompetitionCsvFileHandler competitionFileHandler = new CompetitionCsvFileHandler(
+            Path.of("data", "competitions.csv"), competitionMapper);
 
-    //Indlæs medlemmer
+    ResultLoader resultLoader = new ResultLoader();
+
+    // Indlæs medlemmer
     try {
-        for (Member member : fileHandler.loadMembers()) {
+        List<Member> loadedMembers = memberFileHandler.loadMembers();
+        for (Member member : loadedMembers) {
             club.addLoadedMember(member);
         }
     } catch (IOException | RuntimeException e) {
-        IO.println("Fejl ved indlæsning : " + e.getMessage());
-        return;
+        IO.println("Fejl ved indlæsning af medlemmer: " + e.getMessage());
+    }
+
+    // Indlæs konkurrencer
+    try {
+        List<Competition> loadedCompetitions = competitionFileHandler.loadCompetitions();
+        for (Competition competition : loadedCompetitions) {
+            club.addLoadedCompetition(competition);
+        }
+    } catch (IOException | RuntimeException e) {
+        IO.println("Fejl ved indlæsning af konkurrencer: " + e.getMessage());
+    }
+
+    // Indlæs resultater (efter members + competitions)
+    try {
+        List<Result> loadedResults = resultLoader.loadResults(
+                "data/results.csv",
+                club.getMembers(),
+                club.getCompetitions()
+        );
+        for (Result result : loadedResults) {
+            club.addLoadedResult(result);
+        }
+    } catch (IOException | RuntimeException e) {
+        IO.println("Fejl ved indlæsning af resultater: " + e.getMessage());
     }
 
     // Start programmet
-    ConsoleUI ui = new ConsoleUI(club, fileHandler);
+    ConsoleUI ui = new ConsoleUI(club);
     ui.run();
-    // metode der gemmer members når man lukker programmet, kan godt gemmes som en sikkerhed
-    // men er implementeret i console
+
+    // Gem alt
     try {
-        fileHandler.saveMembers(club.getMembers());
+        memberFileHandler.saveMembers(club.getMembers());
         IO.println("Medlemmer gemt!");
     } catch (IOException e) {
-        IO.println("Fejl ved gemning: " + e.getMessage());
+        IO.println("Fejl ved gemning af medlemmer: " + e.getMessage());
+    }
+
+    try {
+        competitionFileHandler.saveCompetitions(club.getCompetitions());
+        IO.println("Konkurrencer gemt!");
+    } catch (IOException e) {
+        IO.println("Fejl ved gemning af konkurrencer: " + e.getMessage());
+    }
+
+    try {
+        resultLoader.saveResults("data/results.csv", club.getResults());
+        IO.println("Resultater gemt!");
+    } catch (IOException e) {
+        IO.println("Fejl ved gemning af resultater: " + e.getMessage());
     }
 }
