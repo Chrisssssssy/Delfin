@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+
 public class testSaveAndLoadMembers {
 
     @Test
@@ -25,7 +26,7 @@ public class testSaveAndLoadMembers {
         assertEquals(1, loadedMembers.size());
         Member loaded = loadedMembers.get(0);
         assertEquals("Mikkel", loaded.getName());
-        assertEquals(25, loaded.getAge());
+        assertEquals(LocalDate.of(2001,5,15), loaded.getBirthDate());
         assertEquals(100, loaded.getMemberID());
     }
 }
