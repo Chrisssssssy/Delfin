@@ -84,14 +84,11 @@ public class ConsoleUI {
         String name = IO.readln("Navn: ");
        LocalDate birthDate = readBirthDate();
 
-        String swimmingLevel = IO.readln("Svømmeniveau (Motionist/Konkurrence): ");
+        SwimmerType swimmingLevel = chooseSwimmerType();
 
         // Membershipstatus oprettes nu i en anden metode da, den også skal bruges i medlemsmenu'
         MembershipStatus status = chooseMembershipStatus();
 
-//
-//        SwimmerType type = SwimmerType.valueOf(
-//                IO.readln("MOTIONIST/KONKURRENCE").trim().toUpperCase());
 
         if (!reserveNextMemberID()) {
             return;
@@ -366,7 +363,7 @@ public class ConsoleUI {
         String name = IO.readln("Navn: ");
         LocalDate birthDate = readBirthDate();
 
-        String swimmingLevel = IO.readln("Svømmeniveau (Motionist/Konkurrence): ");
+        SwimmerType swimmingLevel = chooseSwimmerType();
 
         // Membershipstatus oprettes nu i en anden metode da, den også skal bruges i medlemsmenu'
         MembershipStatus status = chooseMembershipStatus();
@@ -468,6 +465,27 @@ public class ConsoleUI {
         }
         return status;
     }
+
+    private SwimmerType chooseSwimmerType() {
+        printHeader("VÆLG SVØMMETYPE");
+
+        IO.println("1. Motionist");
+        IO.println("2. Konkurrence");
+        IO.println();
+
+        int choice = readInt("Indtast valg: ");
+
+        while (choice != 1 && choice != 2) {
+            IO.println("Ugyldigt valg. Vælg 1 eller 2.");
+            choice = readInt("Indtast valg: ");
+        }
+        if (choice == 1) {
+            return SwimmerType.MOTIONIST;
+        } else {
+            return SwimmerType.KONKURRENCE;
+        }
+    }
+
     //Metode til at lave streger for at gøre Menu mere overskuelig
     private void printHeader(String title) {
         IO.println();
@@ -486,7 +504,7 @@ public class ConsoleUI {
         IO.println("Navn: " + member.getName());
         IO.println("Fødselsdato: " + member.getBirthDate());
         IO.println("Alder: " + member.getAge());
-        IO.println("Svømmeniveau: " + member.getSwimmingLevel());
+        IO.println("Svømmeniveau: " + formatSwimmingLevel(member.getSwimmingLevel()));
         IO.println("Medlemsstatus: " + formatMembershipStatus(member.getStatus()));
     }
 
@@ -561,5 +579,11 @@ public class ConsoleUI {
         } else {
             return "Passiv";
         }
+    }
+    private String formatSwimmingLevel(SwimmerType swimmingLevel) {
+        return switch (swimmingLevel) {
+            case MOTIONIST -> "Motionist";
+            case KONKURRENCE -> "Konkurrence";
+        };
     }
 }
