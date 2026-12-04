@@ -5,12 +5,12 @@ public class Member {
   private String name;
   private LocalDate birthDate;
   private int memberID;
-  private String swimmingLevel;
+  private SwimmerType swimmingLevel;
   private MembershipStatus status;
   private LocalDate creationDate;
 
 
-  public Member(String name, LocalDate birthDate, int memberID, String swimmingLevel, MembershipStatus status, LocalDate creationDate){
+  public Member(String name, LocalDate birthDate, int memberID, SwimmerType swimmingLevel, MembershipStatus status, LocalDate creationDate){
       this.name = name;
       this.birthDate = birthDate;
       this.memberID = memberID;
@@ -37,7 +37,7 @@ public class Member {
         return memberID;
     }
 
-    public String getSwimmingLevel() {
+    public SwimmerType getSwimmingLevel() {
         return swimmingLevel;
     }
 

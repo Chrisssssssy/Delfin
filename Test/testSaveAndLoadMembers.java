@@ -15,7 +15,7 @@ public class testSaveAndLoadMembers {
         MemberCsvFileHandler handler = new MemberCsvFileHandler(file, mapper);
 
         Member member = new Member("Mikkel", LocalDate.of(2001,5,15),
-                100, "beginner", MembershipStatus.ACTIVE, LocalDate.now());
+                100, SwimmerType.MOTIONIST, MembershipStatus.ACTIVE, LocalDate.now());
         List<Member> membersToSave = List.of(member);
 
         // act

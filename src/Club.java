@@ -11,7 +11,7 @@ public class Club {
 
     private int nextMemberID = 1;
 
-    public Member createMember (String name, LocalDate birthDate, String swimmingLevel,
+    public Member createMember (String name, LocalDate birthDate, SwimmerType swimmingLevel,
                                 MembershipStatus status){
         Member member = new Member(name, birthDate, nextMemberID , swimmingLevel,
                 status, LocalDate.now());
