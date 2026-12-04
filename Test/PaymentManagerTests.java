@@ -80,9 +80,9 @@ public class PaymentManagerTests {
     void testCalculateTotalWithThreeMembers() {
         //Arrange
         PaymentManager calculator = new PaymentManager();
-        Member member1 = new Member("Hans", 17,null, 13, "Junior", MembershipStatus.ACTIVE, LocalDate.now());
-        Member member2 = new Member("Kirsten", 35, 11, "Adult", MembershipStatus.ACTIVE, LocalDate.now());
-        Member member3 = new Member("Niels", 70, 12, "Old Boys", MembershipStatus.PASSIVE, LocalDate.now());
+        Member member1 = new Member("Hans", LocalDate.now().minusYears(17), 13, "Junior", MembershipStatus.ACTIVE, LocalDate.now());
+        Member member2 = new Member("Kirsten", LocalDate.now().minusYears(35), 11, "Adult", MembershipStatus.ACTIVE, LocalDate.now());
+        Member member3 = new Member("Niels", LocalDate.now().minusYears(70), 12, "Old Boys", MembershipStatus.PASSIVE, LocalDate.now());
 
         List<Member> members = new ArrayList<>(List.of(member1, member2, member3));
 
@@ -240,7 +240,7 @@ public class PaymentManagerTests {
     void testIsInArrearsAfterDueDate() {
         //arrange
         PaymentManager paymentManager = new PaymentManager();
-        Member member = new Member("Peter", 25,1,"Motionist",
+        Member member = new Member("Peter", LocalDate.of(2000,5,15),1,"Motionist",
                 MembershipStatus.ACTIVE, LocalDate.of(2025,1,2));
         LocalDate today = LocalDate.of(2026,1,2);
 
@@ -255,7 +255,7 @@ public class PaymentManagerTests {
     void testIsNotInArrearsOnDueDate() {
         //arrange
         PaymentManager paymentManager = new PaymentManager();
-        Member member = new Member("Peter", 25,1,"Motionist",
+        Member member = new Member("Peter", LocalDate.of(2000,5,15),1,"Motionist",
                 MembershipStatus.ACTIVE, LocalDate.of(2025,1,2));
         LocalDate today = LocalDate.of(2026,1,1);
 
@@ -269,7 +269,7 @@ public class PaymentManagerTests {
     void testIsNotInArrearsWhenPaid() {
         //arrange
         PaymentManager paymentManager = new PaymentManager();
-        Member member = new Member("Peter", 25,1,"Motionist",
+        Member member = new Member("Peter", LocalDate.of(2000,5,15),1,"Motionist",
                 MembershipStatus.ACTIVE, LocalDate.of(2025,1,2));
         LocalDate today = LocalDate.of(2026,1,2);
         paymentManager.registerPayment(member.getMemberID(), 2026, 1600, LocalDate.of(2026, 1, 1));
@@ -285,7 +285,7 @@ public class PaymentManagerTests {
     void testIsNotInArrearsBeforeJoining() {
         //arrange
         PaymentManager paymentManager = new PaymentManager();
-        Member member = new Member("Peter", 25,1,"Motionist",
+        Member member = new Member("Peter", LocalDate.of(2000,5,15),1,"Motionist",
                 MembershipStatus.ACTIVE, LocalDate.of(2026,6,1));
         LocalDate today = LocalDate.of(2026,5,31);
 
@@ -301,7 +301,7 @@ public class PaymentManagerTests {
     void testIsNotInArrearsOnCreationDate() {
         //arrange
         PaymentManager paymentManager = new PaymentManager();
-        Member member = new Member("Peter", 25,1,"Motionist",
+        Member member = new Member("Peter", LocalDate.of(2000,5,15),1,"Motionist",
                 MembershipStatus.ACTIVE, LocalDate.of(2026,6,1));
         LocalDate today = LocalDate.of(2026,6,1);
 
@@ -317,7 +317,7 @@ public class PaymentManagerTests {
     void testIsNotInArrearsAfterCreationDate() {
         //arrange
         PaymentManager paymentManager = new PaymentManager();
-        Member member = new Member("Peter", 25,1,"Motionist",
+        Member member = new Member("Peter", LocalDate.of(2000,5,15),1,"Motionist",
                 MembershipStatus.ACTIVE, LocalDate.of(2026,6,1));
         LocalDate today = LocalDate.of(2026,6,2);
 
@@ -334,11 +334,11 @@ public class PaymentManagerTests {
         //Arrange
         PaymentManager paymentManager = new PaymentManager();
 
-        Member member1 = new Member("Peter",25,1,"Motionist",
+        Member member1 = new Member("Peter",LocalDate.of(2000,5,15),1,"Motionist",
                 MembershipStatus.ACTIVE,LocalDate.of(2025,6,1));
-        Member member2 = new Member("Hans",17,2,"Motionist",
+        Member member2 = new Member("Hans",LocalDate.of(2008,5,15),2,"Motionist",
                 MembershipStatus.ACTIVE,LocalDate.of(2025,6,1));
-        Member member3 = new Member("Lars",65,3,"Motionist",
+        Member member3 = new Member("Lars",LocalDate.of(1960,5,15),3,"Motionist",
                 MembershipStatus.PASSIVE,LocalDate.of(2025,6,1));
 
         List<Member> members = List.of(member1,member2,member3);

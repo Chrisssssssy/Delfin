@@ -3,7 +3,6 @@ import java.time.Period;
 
 public class Member {
   private String name;
-  private int age;
   private LocalDate birthDate;
   private int memberID;
   private String swimmingLevel;
@@ -11,9 +10,8 @@ public class Member {
   private LocalDate creationDate;
 
 
-  public Member(String name, int age, LocalDate birthDate, int memberID, String swimmingLevel, MembershipStatus status, LocalDate creationDate){
+  public Member(String name, LocalDate birthDate, int memberID, String swimmingLevel, MembershipStatus status, LocalDate creationDate){
       this.name = name;
-      this.age = age;
       this.birthDate = birthDate;
       this.memberID = memberID;
       this.swimmingLevel = swimmingLevel;
@@ -27,14 +25,7 @@ public class Member {
     }
 
     public int getAge() {
-        return getCurrentAge();
-    }
-
-    public int getCurrentAge() {
-      if (birthDate == null) {
-          return age;
-      }
-      return Period.between(birthDate, LocalDate.now()).getYears();
+        return Period.between(birthDate, LocalDate.now()).getYears();
     }
 
     public LocalDate getBirthDate() {

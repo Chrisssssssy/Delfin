@@ -83,7 +83,6 @@ public class ConsoleUI {
     private void createMember() {
         String name = IO.readln("Navn: ");
        LocalDate birthDate = readBirthDate();
-       int age = Period.between(birthDate, LocalDate.now()).getYears();
 
         String swimmingLevel = IO.readln("Svømmeniveau (Motionist/Konkurrence): ");
 
@@ -97,7 +96,7 @@ public class ConsoleUI {
         if (!reserveNextMemberID()) {
             return;
         }
-        Member member = club.createMember(name, age, birthDate, swimmingLevel, status);
+        Member member = club.createMember(name, birthDate, swimmingLevel, status);
         saveMembers();
         IO.println();
         IO.println("Medlem oprettet: " + member.getName());
@@ -366,7 +365,6 @@ public class ConsoleUI {
     private void createMemberByMember() {
         String name = IO.readln("Navn: ");
         LocalDate birthDate = readBirthDate();
-        int age = Period.between(birthDate, LocalDate.now()).getYears();
 
         String swimmingLevel = IO.readln("Svømmeniveau (Motionist/Konkurrence): ");
 
@@ -376,7 +374,7 @@ public class ConsoleUI {
         if (!reserveNextMemberID()) {
             return;
         }
-        Member member = club.createMember(name, age, birthDate, swimmingLevel, status);
+        Member member = club.createMember(name, birthDate, swimmingLevel, status);
         saveMembers();
         IO.println();
         IO.println("Du er nu oprettet som medlem: " + member.getName());
@@ -486,13 +484,7 @@ public class ConsoleUI {
     private void printMemberDetails(Member member) {
         IO.println("Medlemsnummer: " + member.getMemberID());
         IO.println("Navn: " + member.getName());
-
-        if (member.getBirthDate() == null) {
-            IO.println("Fødselsdato: ikke registreret.");
-        } else {
-            IO.println("Fødselsdato: " + member.getBirthDate());
-        }
-
+        IO.println("Fødselsdato: " + member.getBirthDate());
         IO.println("Alder: " + member.getAge());
         IO.println("Svømmeniveau: " + member.getSwimmingLevel());
         IO.println("Medlemsstatus: " + formatMembershipStatus(member.getStatus()));
