@@ -20,9 +20,11 @@ class ClubTest {
 
     @Test
     void sorteresEfterPlacering() {
-        Member malthe = club.createMember("Malthe", 25, "Konkurrence", MembershipStatus.ACTIVE);
-        Member chris = club.createMember("Chris", 25, "Konkurrence", MembershipStatus.ACTIVE);
-        Member peder = club.createMember("Peder", 25, "Konkurrence", MembershipStatus.ACTIVE);
+        Member malthe = club.createMember("Malthe", LocalDate.of(2001,5,15) , SwimmerType.KONKURRENCE, MembershipStatus.ACTIVE);
+        Member chris = club.createMember("Chris", LocalDate.of(2002,4,11) , SwimmerType.KONKURRENCE, MembershipStatus.ACTIVE);
+        Member peder = club.createMember("Peder", LocalDate.of(2000,5,17) , SwimmerType.KONKURRENCE, MembershipStatus.ACTIVE);
+
+
 
 
         club.createResult(chris, Discipline.CRAWL, beachSwim, 3);
