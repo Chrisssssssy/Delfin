@@ -1,6 +1,8 @@
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
+import java.time.Period;
+import java.time.format.DateTimeParseException;
 
 public class ConsoleUI {
     Club club;
@@ -80,11 +82,7 @@ public class ConsoleUI {
 
     private void createMember() {
         String name = IO.readln("Navn: ");
-        int age = readInt("Alder: ");
-        while (age <= 0) {
-            IO.println("Alder skal være større end 0");
-            age = readInt("Alder: ");
-        }
+       LocalDate birthDate = readBirthDate();
 
         String swimmingLevel = IO.readln("Svømmeniveau (Motionist/Konkurrence): ");
 
@@ -98,7 +96,7 @@ public class ConsoleUI {
         if (!reserveNextMemberID()) {
             return;
         }
-        Member member = club.createMember(name, age, swimmingLevel, status);
+        Member member = club.createMember(name, birthDate, swimmingLevel, status);
         saveMembers();
         IO.println();
         IO.println("Medlem oprettet: " + member.getName());
@@ -366,11 +364,7 @@ public class ConsoleUI {
 
     private void createMemberByMember() {
         String name = IO.readln("Navn: ");
-        int age = readInt("Alder: ");
-        while (age <= 0) {
-            IO.println("Alder skal være større end 0");
-            age = readInt("Alder: ");
-        }
+        LocalDate birthDate = readBirthDate();
 
         String swimmingLevel = IO.readln("Svømmeniveau (Motionist/Konkurrence): ");
 
@@ -380,7 +374,7 @@ public class ConsoleUI {
         if (!reserveNextMemberID()) {
             return;
         }
-        Member member = club.createMember(name, age, swimmingLevel, status);
+        Member member = club.createMember(name, birthDate, swimmingLevel, status);
         saveMembers();
         IO.println();
         IO.println("Du er nu oprettet som medlem: " + member.getName());
@@ -490,6 +484,7 @@ public class ConsoleUI {
     private void printMemberDetails(Member member) {
         IO.println("Medlemsnummer: " + member.getMemberID());
         IO.println("Navn: " + member.getName());
+        IO.println("Fødselsdato: " + member.getBirthDate());
         IO.println("Alder: " + member.getAge());
         IO.println("Svømmeniveau: " + member.getSwimmingLevel());
         IO.println("Medlemsstatus: " + formatMembershipStatus(member.getStatus()));
@@ -507,6 +502,30 @@ public class ConsoleUI {
             }
         }
     }
+
+    private LocalDate readBirthDate() {
+        while (true) {
+            try {
+                String input = IO.readln("Fødselsdato (ÅÅÅÅ-MM-DD): ");
+                LocalDate birthDate = LocalDate.parse(input.trim());
+
+                if (birthDate.isAfter(LocalDate.now())) {
+                    IO.println("Fødselsdagen må ikke ligge i fremtiden.");
+                    continue;
+                }
+                int age = Period.between(birthDate, LocalDate.now()).getYears();
+
+                if (age <= 0) {
+                    IO.println("Medlemmet skal være mindt 1 år gammelt.");
+                    continue;
+                }
+                return birthDate;
+            } catch (DateTimeParseException e) {
+                IO.println("Ugyldig dato. Brug formatet ÅÅÅÅ-MM-DD.");
+            }
+        }
+    }
+
     // metode til at gemme members
     private void saveMembers() {
         try {
