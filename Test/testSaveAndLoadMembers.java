@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+
 public class testSaveAndLoadMembers {
 
     @Test
@@ -13,7 +14,8 @@ public class testSaveAndLoadMembers {
         MemberCsvMapper mapper = new MemberCsvMapper();
         MemberCsvFileHandler handler = new MemberCsvFileHandler(file, mapper);
 
-        Member member = new Member("Mikkel", 25, 100, "beginner", MembershipStatus.ACTIVE, LocalDate.now());
+        Member member = new Member("Mikkel", LocalDate.of(2001,5,15),
+                100, SwimmerType.MOTIONIST, MembershipStatus.ACTIVE, LocalDate.now());
         List<Member> membersToSave = List.of(member);
 
         // act
@@ -24,7 +26,7 @@ public class testSaveAndLoadMembers {
         assertEquals(1, loadedMembers.size());
         Member loaded = loadedMembers.get(0);
         assertEquals("Mikkel", loaded.getName());
-        assertEquals(25, loaded.getAge());
+        assertEquals(LocalDate.of(2001,5,15), loaded.getBirthDate());
         assertEquals(100, loaded.getMemberID());
     }
 }
