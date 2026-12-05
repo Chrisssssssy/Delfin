@@ -27,6 +27,10 @@ public class Member {
     public int getAge() {
         return Period.between(birthDate, LocalDate.now()).getYears();
     }
+    public boolean isJunior() {
+      return getAge() < 18;
+    }
+
 
     public LocalDate getBirthDate() {
       return birthDate;

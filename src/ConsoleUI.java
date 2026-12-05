@@ -81,7 +81,7 @@ public class ConsoleUI {
     }
 
     private void createMember() {
-        String name = IO.readln("Navn: ");
+        String name = readName();
        LocalDate birthDate = readBirthDate();
 
         SwimmerType swimmingLevel = chooseSwimmerType();
@@ -94,7 +94,12 @@ public class ConsoleUI {
             return;
         }
         Member member = club.createMember(name, birthDate, swimmingLevel, status);
-        saveMembers();
+
+        if (!saveMembers()) {
+            club.deleteMember(member.getMemberID());
+            return;
+        }
+
         IO.println();
         IO.println("Medlem oprettet: " + member.getName());
         IO.println("Medlemsnummer: " + member.getMemberID());
@@ -126,7 +131,10 @@ public class ConsoleUI {
         }
 
         club.deleteMember(id);
-        saveMembers();
+        if (!saveMembers()) {
+            club.addLoadedMember(member);
+            return;
+        }
         IO.println("Medlemmet er slettet: " + member.getName());
         IO.println("Medlemsnummer: " + member.getMemberID());
     }
@@ -342,7 +350,7 @@ public class ConsoleUI {
             IO.println();
 
             switch (choiceIntro) {
-                case 1 -> createMemberByMember();
+                case 1 -> createMember();
                 case 2 -> memberMenu();
                 case 0 -> inIntroMemberMenu = false;
                 default -> IO.println("Ugyldigt valg. Prøv igen.");
@@ -359,25 +367,6 @@ public class ConsoleUI {
         printDivider();
     }
 
-    private void createMemberByMember() {
-        String name = IO.readln("Navn: ");
-        LocalDate birthDate = readBirthDate();
-
-        SwimmerType swimmingLevel = chooseSwimmerType();
-
-        // Membershipstatus oprettes nu i en anden metode da, den også skal bruges i medlemsmenu'
-        MembershipStatus status = chooseMembershipStatus();
-
-        if (!reserveNextMemberID()) {
-            return;
-        }
-        Member member = club.createMember(name, birthDate, swimmingLevel, status);
-        saveMembers();
-        IO.println();
-        IO.println("Du er nu oprettet som medlem: " + member.getName());
-        IO.println("Dit medlemsnummer er: " + member.getMemberID());
-        IO.println();
-    }
 
     private void memberMenu() {
 
@@ -434,8 +423,13 @@ public class ConsoleUI {
             IO.println();
             return;
         }
+        MembershipStatus oldStatus = member.getStatus();
         member.setStatus(newStatus);
-        saveMembers();
+
+        if (!saveMembers()) {
+            member.setStatus(oldStatus);
+            return;
+        }
 
         IO.println();
         IO.println("Din medlemsstatus er nu ændret til: " + formatMembershipStatus(member.getStatus()));
@@ -504,6 +498,7 @@ public class ConsoleUI {
         IO.println("Navn: " + member.getName());
         IO.println("Fødselsdato: " + member.getBirthDate());
         IO.println("Alder: " + member.getAge());
+        IO.println("Aldersgruppe: " + (member.isJunior() ? "Junior" : "Senior"));
         IO.println("Svømmeniveau: " + formatSwimmingLevel(member.getSwimmingLevel()));
         IO.println("Medlemsstatus: " + formatMembershipStatus(member.getStatus()));
     }
@@ -518,6 +513,22 @@ public class ConsoleUI {
             } catch (NumberFormatException e) {
                 IO.println("Fejl: Du skal indtaste et tal!");
             }
+        }
+    }
+
+    private String readName() {
+        while (true) {
+            String name = IO.readln("Navn: ".trim());
+
+            if (name.isBlank()) {
+                IO.println("Navnet må ikke være tomt.");
+                continue;
+            }
+            if (name.contains(",")) {
+                IO.println("Navnet kan ikke indeholde et komma.");
+                continue;
+            }
+            return name;
         }
     }
 
@@ -545,12 +556,14 @@ public class ConsoleUI {
     }
 
     // metode til at gemme members
-    private void saveMembers() {
+    private boolean saveMembers() {
         try {
             fileHandler.saveMembers(club.getMembers());
             IO.println("Medlemmer gemt!");
+            return true;
         } catch (IOException e) {
             IO.println("Fejl ved gemning: " + e.getMessage());
+            return false;
         }
     }
     private boolean savePayments() {
