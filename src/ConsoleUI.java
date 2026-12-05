@@ -282,6 +282,7 @@ public class ConsoleUI {
                 case 1 -> Top5Menu();
                 case 2 -> competionSearch();
                 case 3 -> createCompetion();
+                case 4 -> manageCompetitiveSwimmer();
                 case 0 -> inMenuTræner = false;
                 default -> IO.println("Ugyldigt valg. Prøv igen");
 
@@ -294,6 +295,7 @@ public class ConsoleUI {
         IO.println("1. Vis Top 5");
         IO.println("2. Søg efter Konkurrence");
         IO.println("3.  Opret ny Konkurrence");
+        IO.println("4. Administrer konkurrencesvømmer");
         IO.println();
         IO.println("0. Tilbage til hovedmenuen");
         printDivider();
@@ -336,6 +338,36 @@ public class ConsoleUI {
 
     private void createCompetion(){
 
+    }
+
+    private void manageCompetitiveSwimmer() {
+        int id = readInt("Indtast medlemsnummer: ");
+        Member member = club.findMember(id);
+
+        if (member == null) {
+            IO.println("Medlemmet findes ikke.");
+            return;
+        }
+        if (member.getSwimmingLevel() != SwimmerType.KONKURRENCE) {
+            IO.println("Medlemmet er ikke konkurrencesvømmer.");
+            return;
+        }
+        printMemberDetails(member);
+
+        IO.println("Træner: " + club.getTrainer(member));
+        IO.println("Discipliner: " + member.getDisciplines());
+
+        Discipline discipline = chooseDiscipline();
+
+        if (!member.addDiscipline(discipline)) {
+            IO.println("Disciplinen er allerede registreret eller ugyldig.");
+            return;
+        }
+        if (!saveMembers()) {
+            member.removeDiscipline(discipline);
+            return;
+        }
+        IO.println("Desciplin tilføjet: " + discipline);
     }
 
 
@@ -478,6 +510,30 @@ public class ConsoleUI {
         } else {
             return SwimmerType.KONKURRENCE;
         }
+    }
+
+    private Discipline chooseDiscipline() {
+
+        IO.println("1. Butterfly");
+        IO.println("2. Crawl");
+        IO.println("3. Brystsvømning");
+        IO.println("4. Rygsvømning");
+
+        int choice = readInt("Indtast valg: ");
+
+        while (choice < 1 || choice > 4) {
+            IO.println("Ugyldigt valg. Prøv igen.");
+            choice = readInt("Indtast valg: ");
+        }
+
+        return switch (choice) {
+            case 1 -> Discipline.BUTTERFLY;
+            case 2 -> Discipline.CRAWL;
+            case 3 -> Discipline.BRYSTSVØMNING;
+            case 4 -> Discipline.RYGSVØMNING;
+            default -> throw new IllegalArgumentException("Ugyldig disciplin");
+        };
+
     }
 
     //Metode til at lave streger for at gøre Menu mere overskuelig

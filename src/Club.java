@@ -15,6 +15,9 @@ public class Club {
     private int nextMemberID = 1;
     private int nextCompetitionID = 1;
 
+    private final String juniorTrainer = "Træner Junior";
+    private final String seniorTrainer = "Træner Senior";
+
     public Member createMember (String name, LocalDate birthDate, SwimmerType swimmingLevel,
                                 MembershipStatus status){
         Member member = new Member(name, birthDate, nextMemberID , swimmingLevel,
@@ -119,6 +122,17 @@ public class Club {
         this.nextMemberID = Math.max(this.nextMemberID, nextMemberID);
     }
 
+    public String getTrainer(Member member) {
+        if (member.getSwimmingLevel() != SwimmerType.KONKURRENCE) {
+            return "Ingen træner";
+        }
+        if (member.isJunior()) {
+            return juniorTrainer;
+        } else {
+            return seniorTrainer;
+        }
+    }
+
     public List<Result> getTop5 (Discipline discipline, boolean junior){
         List<Result> bestResults = new ArrayList<>();
 
@@ -158,10 +172,13 @@ public class Club {
             if (memberIDs.add(memberID)) {
                 top5.add(result);
             }
-            break;
+
+            if (top5.size() == 5) {
+                break;
+            }
         }
 
-        return new ArrayList<>(bestResults.subList(0, Math.min(5, bestResults.size())));
+        return top5;
 
     }
 
