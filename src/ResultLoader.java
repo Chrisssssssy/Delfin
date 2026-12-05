@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.time.LocalDate;
 
 public class ResultLoader {
     public List<Result> loadResults(String filename, List<Member> members, List<Competition> competitions) throws IOException {
@@ -24,12 +25,14 @@ public class ResultLoader {
                 int competitionID = Integer.parseInt(fields[1]);
                 Discipline discipline = Discipline.valueOf(fields[2].trim().toUpperCase());
                 int competitionPlacering = Integer.parseInt(fields[3]);
+                double time = Double.parseDouble(fields[4]);
+                LocalDate date = LocalDate.parse(fields[5]);
 
                 Member member = findMember(members, memberID);
                 Competition competition = findCompetition(competitions, competitionID);
 
-                if (member != null && competition != null) {
-                    results.add(new Result(member, discipline, competition, competitionPlacering));
+                if (member != null && (competitionID == 0 || competition != null)) {
+                    results.add(new Result(member, discipline, competition, competitionPlacering, time, date));
                 }
             }
         }
@@ -44,10 +47,18 @@ public class ResultLoader {
 
         try (BufferedWriter writer = Files.newBufferedWriter(path)) {
             for (Result result : results) {
+                int competitionID = 0;
+
+                if (result.getCompetition() != null) {
+                    competitionID = result.getCompetition().getCompetitionID();
+                }
+
                 String line = result.getMember().getMemberID() + ","
                         + result.getCompetition().getCompetitionID() + ","
                         + result.getDiscipline().name() + ","
-                        + result.getPlacering();
+                        + result.getPlacering() + ","
+                        + result.getTime() + ","
+                        + result.getDate();
                 writer.write(line);
                 writer.newLine();
             }

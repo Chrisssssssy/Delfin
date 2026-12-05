@@ -15,7 +15,7 @@ class ClubTest {
     @BeforeEach
     void setup(){
         club = new Club();
-        beachSwim = new Competition("Beach Swim", "København", LocalDate.of(2026, 07, 10),1, 1);
+        beachSwim = new Competition("Beach Swim", "København", LocalDate.of(2026, 07, 10),1);
     }
 
     @Test
@@ -27,9 +27,12 @@ class ClubTest {
 
 
 
-        club.createResult(chris, Discipline.CRAWL, beachSwim, 3);
-        club.createResult(malthe, Discipline.CRAWL, beachSwim, 1);
-        club.createResult(peder, Discipline.CRAWL, beachSwim, 2);
+        club.createResult(chris, Discipline.CRAWL, beachSwim, 3,
+                56.0, beachSwim.getCompetitionDate());
+        club.createResult(malthe, Discipline.CRAWL, beachSwim, 1,
+                52.0, beachSwim.getCompetitionDate());
+        club.createResult(peder, Discipline.CRAWL, beachSwim, 2,
+                54.0, beachSwim.getCompetitionDate());
 
         List<Result> top5 = club.getTop5(Discipline.CRAWL, false);
 
@@ -58,12 +61,18 @@ class ClubTest {
 
 
 
-        club.createResult(chris, Discipline.CRAWL, beachSwim, 3);
-        club.createResult(malthe, Discipline.CRAWL, beachSwim, 1);
-        club.createResult(peder, Discipline.CRAWL, beachSwim, 2);
-        club.createResult(mikkel, Discipline.CRAWL, beachSwim, 6);
-        club.createResult(bjorn, Discipline.CRAWL, beachSwim, 4);
-        club.createResult(arne, Discipline.CRAWL, beachSwim, 5);
+        club.createResult(chris, Discipline.CRAWL, beachSwim, 3,
+                34.0, beachSwim.getCompetitionDate());
+        club.createResult(malthe, Discipline.CRAWL, beachSwim, 1,
+                33.0, beachSwim.getCompetitionDate());
+        club.createResult(peder, Discipline.CRAWL, beachSwim, 2,
+                32.0, beachSwim.getCompetitionDate());
+        club.createResult(mikkel, Discipline.CRAWL, beachSwim, 6,
+                44.0, beachSwim.getCompetitionDate());
+        club.createResult(bjorn, Discipline.CRAWL, beachSwim, 4,
+                54.0, beachSwim.getCompetitionDate());
+        club.createResult(arne, Discipline.CRAWL, beachSwim, 5,
+                34.0, beachSwim.getCompetitionDate());
 
         List<Result> top5 = club.getTop5(Discipline.CRAWL, false);
 
@@ -79,8 +88,10 @@ class ClubTest {
         Member malthe = club.createMember("Malthe", LocalDate.of(2009,12,5) , SwimmerType.KONKURRENCE, MembershipStatus.ACTIVE); //edge cases (har lige fyldt 17)
         Member chris = club.createMember("Chris", LocalDate.of(2008,12,5) , SwimmerType.KONKURRENCE, MembershipStatus.ACTIVE);// har lige fyldt 18
 
-        club.createResult(chris, Discipline.CRAWL, beachSwim, 1);
-        club.createResult(malthe, Discipline.CRAWL, beachSwim, 1);
+        club.createResult(chris, Discipline.CRAWL, beachSwim, 1,
+                34.0, beachSwim.getCompetitionDate());
+        club.createResult(malthe, Discipline.CRAWL, beachSwim, 1,
+                32.0, beachSwim.getCompetitionDate());
 
 
         List<Result> top5junior= club.getTop5(Discipline.CRAWL,true);
@@ -100,8 +111,10 @@ class ClubTest {
         Member malthe = club.createMember("Malthe", LocalDate.of(2011,5,15) , SwimmerType.KONKURRENCE, MembershipStatus.ACTIVE);
         Member chris = club.createMember("Chris", LocalDate.of(2012,4,11) , SwimmerType.KONKURRENCE, MembershipStatus.ACTIVE);
 
-        club.createResult(chris, Discipline.CRAWL, beachSwim, 1);
-        club.createResult(malthe, Discipline.BRYSTSVØMNING, beachSwim, 1);
+        club.createResult(chris, Discipline.CRAWL, beachSwim, 1,
+                24.0, beachSwim.getCompetitionDate());
+        club.createResult(malthe, Discipline.BRYSTSVØMNING, beachSwim, 1,
+                34.0, beachSwim.getCompetitionDate());
 
         List<Result> top5 = club.getTop5(Discipline.CRAWL, true);
 

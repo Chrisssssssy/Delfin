@@ -47,8 +47,8 @@ public class Club {
         }
     }
 
-    public Competition createCompetition(String competitionName, String competitionPlace, LocalDate competitionDate, int competitionPlacering) {
-        Competition competition = new Competition(competitionName, competitionPlace,competitionDate,nextCompetitionID,competitionPlacering);
+    public Competition createCompetition(String competitionName, String competitionPlace, LocalDate competitionDate) {
+        Competition competition = new Competition(competitionName, competitionPlace,competitionDate,nextCompetitionID);
         nextCompetitionID ++;
         competitions.add(competition);
         return competition;
@@ -83,8 +83,9 @@ public class Club {
 
 
 
-    public Result createResult(Member member, Discipline discipline, Competition competition, int placering){
-        Result result = new Result(member, discipline, competition, placering);
+    public Result createResult(Member member, Discipline discipline, Competition competition,
+                               int placering, double time, LocalDate date){
+        Result result = new Result(member, discipline, competition, placering, time, date);
         results.add(result);
         return result;
     }

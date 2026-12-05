@@ -9,13 +9,12 @@ public class CompetitionCsvMapper {
         String place = fields[1];
         LocalDate date = LocalDate.parse(fields[2]);
         int id = Integer.parseInt(fields[3]);
-        int placering = Integer.parseInt(fields[4]);
 
-        return new Competition(name, place, date, id, placering);
+        return new Competition(name, place, date, id);
     }
 
     public String toCsv(Competition competition) {
         return competition.getCompetitionName() + delimiter + competition.getCompetitionPlace() + delimiter + competition.getCompetitionDate()
-                + delimiter + competition.getCompetitionID() + delimiter + competition.getCompetitionPlacering();
+                + delimiter + competition.getCompetitionID();
     }
 }
