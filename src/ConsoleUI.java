@@ -518,7 +518,7 @@ public class ConsoleUI {
 
     private String readName() {
         while (true) {
-            String name = IO.readln("Navn: ".trim());
+            String name = IO.readln("Navn: ").trim();
 
             if (name.isBlank()) {
                 IO.println("Navnet må ikke være tomt.");
