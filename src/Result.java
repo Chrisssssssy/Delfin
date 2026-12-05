@@ -1,5 +1,3 @@
-
-
 public class Result {
     private final Member member;
     private final Discipline discipline;
