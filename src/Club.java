@@ -90,6 +90,40 @@ public class Club {
 
     public Result createResult(Member member, Discipline discipline, Competition competition,
                                int placering, double time, LocalDate date){
+       if (member == null || findMember(member.getMemberID()) != member) {
+           throw new IllegalArgumentException("Medlemmet findes ikke");
+       }
+       if (member.getSwimmingLevel() != SwimmerType.KONKURRENCE) {
+           throw new IllegalArgumentException("Medlemmet er ikke konkurrencesvømmer.");
+       }
+       if (member.getStatus() != MembershipStatus.ACTIVE) {
+           throw new IllegalArgumentException("Medlemmet er ikke aktivt.");
+       }
+       if (discipline == null || !member.getDisciplines().contains(discipline)) {
+           throw new IllegalArgumentException("Ugyldig disciplin for medlemmet.");
+       }
+       if (!Double.isFinite(time) || time <= 0) {
+           throw new IllegalArgumentException("Ugyldig svømmetid");
+       }
+       if (date == null || date.isAfter(LocalDate.now())) {
+           throw new IllegalArgumentException("Ugyldig dato.");
+       }
+       if (competition == null) {
+           if (placering != 0) {
+               throw new IllegalArgumentException("Træningsresultater må ikke have en placering.");
+           }
+       } else {
+           if (findCompetition(competition.getCompetitionID()) != competition) {
+               throw new IllegalArgumentException("Konkurrencen findes ikke.");
+           }
+           if (placering < 1) {
+               throw new IllegalArgumentException("Ugyldig placering.");
+           }
+           if (!date.equals(competition.getCompetitionDate())) {
+               throw new IllegalArgumentException("Datoen matcher ikke konkurrencen.");
+           }
+       }
+
         Result result = new Result(member, discipline, competition, placering, time, date);
         results.add(result);
         return result;

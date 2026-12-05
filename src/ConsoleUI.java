@@ -130,6 +130,11 @@ public class ConsoleUI {
             return;
         }
 
+        if (club.findResult(member) != null) {
+            IO.println("Medlemmet kan ikke slettes, da det har svømmeresultater.");
+            return;
+        }
+
         club.deleteMember(id);
         if (!saveMembers()) {
             club.addLoadedMember(member);
@@ -283,6 +288,8 @@ public class ConsoleUI {
                 case 2 -> competionSearch();
                 case 3 -> createCompetion();
                 case 4 -> manageCompetitiveSwimmer();
+                case 5 -> registerTrainingResult();
+                case 6 -> registerCompetitionResult();
                 case 0 -> inMenuTræner = false;
                 default -> IO.println("Ugyldigt valg. Prøv igen");
 
@@ -296,6 +303,8 @@ public class ConsoleUI {
         IO.println("2. Søg efter Konkurrence");
         IO.println("3.  Opret ny Konkurrence");
         IO.println("4. Administrer konkurrencesvømmer");
+        IO.println("5. Registrer træningsresultat");
+        IO.println("6. Registrer konkurrenceresultat");
         IO.println();
         IO.println("0. Tilbage til hovedmenuen");
         printDivider();
@@ -333,11 +342,87 @@ public class ConsoleUI {
 
 
     private void competionSearch(){
+        if (club.getCompetitions().isEmpty()) {
+            IO.println("Der er ingen registrerede konkurrencer.");
+            return;
+        }
+        showCompetitions();
+
+        int competitionID = readInt("Indtast konkurrencens ID: ");
+        Competition competition = club.findCompetition(competitionID);
+
+        if (competition == null) {
+            IO.println("Konkurrencen findes ikke.");
+            return;
+        }
+        printHeader("KONKURRENCERESULTATER");
+
+        IO.println("Konkurrence: " + competition.getCompetitionName());
+        IO.println("Sted: " + competition.getCompetitionPlace());
+        IO.println("Dato: " + competition.getCompetitionDate());
+        printDivider();
+
+        boolean found = false;
+
+        for (Result result : club.getResults()) {
+            if (result.getCompetition() != null && result.getCompetition().getCompetitionID()
+            == competitionID) {
+                IO.println("Navn: " + result.getMember().getName());
+                IO.println("Disciplin: " + result.getDiscipline());
+                IO.println("Placering: " + result.getPlacering());
+                IO.println("Svømmetid: " + result.getTime() + " sek.");
+                printDivider();
+
+                found = true;
+            }
+        }
+        if (!found) {
+            IO.println("Der er ingen registrerede resultater for konkurrencen.");
+        }
 
     }
 
     private void createCompetion(){
+        String name = IO.readln("Konkurrencens navn: ").trim();
 
+        while (name.isBlank() || name.contains(",")) {
+            IO.println("Ugyldigt navn. Prøv igen.");
+            name = IO.readln("Konkurrencens navn: ").trim();
+        }
+
+        String place = IO.readln("Konkurrencens sted: ").trim();
+
+        while (place.isBlank() || place.contains(",")) {
+            IO.println("Ugyldigt sted. Prøv igen.");
+            place = IO.readln("Konkurrencens sted: ").trim();
+        }
+
+        LocalDate date = readDate("Konkurrencedato (ÅÅÅÅ-MM-DD): ");
+
+        Competition competition = club.createCompetition(name, place, date);
+
+        IO.println("Konkurrence oprettet: " + competition.getCompetitionName());
+        IO.println("Konkurrencens ID: " + competition.getCompetitionID());
+    }
+
+    private void showCompetitions() {
+        printHeader("KONKURRENCEOVERSIGT");
+
+        if (club.getCompetitions().isEmpty()) {
+            IO.println("Der er ingen registrerede konkurrencer.");
+            return;
+        }
+
+        for (Competition competition : club.getCompetitions()) {
+            printDivider();
+
+            IO.println("ID: " + competition.getCompetitionID());
+            IO.println("Navn: " + competition.getCompetitionName());
+            IO.println("Sted: " + competition.getCompetitionPlace());
+            IO.println("Dato: " + competition.getCompetitionDate());
+        }
+
+        printDivider();
     }
 
     private void manageCompetitiveSwimmer() {
@@ -368,6 +453,101 @@ public class ConsoleUI {
             return;
         }
         IO.println("Desciplin tilføjet: " + discipline);
+    }
+
+    private void registerTrainingResult() {
+        int id = readInt("Indtast medlemsnummer: ");
+        Member member = club.findMember(id);
+
+        if (member == null) {
+            IO.println("Medlemmet findes ikke.");
+            return;
+        }
+
+        if (member.getSwimmingLevel() != SwimmerType.KONKURRENCE) {
+            IO.println("Medlemmet er ikke konkurrencesvømmer.");
+            return;
+        }
+        if (member.getStatus() != MembershipStatus.ACTIVE) {
+            IO.println("Medlemmet er ikke aktivt.");
+            return;
+        }
+        IO.println("Discipliner: " + member.getDisciplines());
+        Discipline discipline = chooseDiscipline();
+
+        if (!member.getDisciplines().contains(discipline)) {
+            IO.println("Medlemmet er ikke registreret i denne disciplin.");
+            return;
+        }
+        double time = readTime();
+        LocalDate date = readDate("Træningsdate (ÅÅÅÅ-MM-DD)");
+
+        try {
+            club.createResult(member, discipline, null, 0, time, date);
+            IO.println("Træningsresultatet registreret!");
+
+        } catch (IllegalArgumentException e) {
+            IO.println("Fejl: " + e.getMessage());
+        }
+    }
+
+    private void registerCompetitionResult() {
+        printHeader("REGISTRER KONKURRENCERESULTAT");
+
+        if (club.getCompetitions().isEmpty()) {
+            IO.println("Du skal oprette en konkurrence først.");
+            return;
+        }
+        int id = readInt("Indtast medlemsnummer: ");
+        Member member = club.findMember(id);
+
+        if (member == null) {
+            IO.println("Medlemmet findes ikke.");
+            return;
+        }
+
+        if (member.getSwimmingLevel() != SwimmerType.KONKURRENCE) {
+            IO.println("Medlemmet er ikke konkurrencesvømmer.");
+            return;
+        }
+
+        if (member.getStatus() != MembershipStatus.ACTIVE) {
+            IO.println("Medlemmet er ikke aktivt.");
+            return;
+        }
+        IO.println("Discipliner: " + member.getDisciplines());
+
+        Discipline discipline = chooseDiscipline();
+
+        if (!member.getDisciplines().contains(discipline)) {
+            IO.println("Medlemmet er ikke registreret i denne disciplin.");
+            return;
+        }
+        showCompetitions();
+
+        int competitionID = readInt("Indtast konkurrencens ID: ");
+
+        Competition competition = club.findCompetition(competitionID);
+
+        if (competition == null) {
+            IO.println("Konkurrencen findes ikke.");
+            return;
+        }
+        int placering = readInt("Indtast placering: ");
+
+        while (placering < 1) {
+            IO.println("Placeringen skal være mindst 1.");
+            placering = readInt("Indtast placering: ");
+        }
+        double time = readTime();
+
+        try {
+            club.createResult(member, discipline, competition, placering, time, competition.getCompetitionDate());
+            IO.println("Konkurrenceresultat registreret!");
+        } catch (IllegalArgumentException e) {
+            IO.println("Fejl: " + e.getMessage());
+        }
+
     }
 
 
@@ -572,6 +752,23 @@ public class ConsoleUI {
         }
     }
 
+    private double readTime() {
+        while (true) {
+            try {
+                double time = Double.parseDouble(
+                        IO.readln("Svømmetid i sekunder: ").replace(",",","));
+
+                if (!Double.isFinite(time) || time <= 0) {
+                    IO.println("Tiden skal være et positivt tal.");
+                    continue;
+                }
+                return time;
+            } catch (NumberFormatException e) {
+                IO.println("Du skal indtaste en gyldig svømmetid.");
+            }
+        }
+    }
+
     private String readName() {
         while (true) {
             String name = IO.readln("Navn: ").trim();
@@ -605,6 +802,24 @@ public class ConsoleUI {
                     continue;
                 }
                 return birthDate;
+            } catch (DateTimeParseException e) {
+                IO.println("Ugyldig dato. Brug formatet ÅÅÅÅ-MM-DD.");
+            }
+        }
+    }
+    private LocalDate readDate(String prompt) {
+        while (true) {
+            try {
+                String input = IO.readln(prompt).trim();
+                LocalDate date = LocalDate.parse(input);
+
+                if (date.isAfter(LocalDate.now())) {
+                    IO.println("Datoen må ikke ligge i fremtiden.");
+                    continue;
+                }
+
+                return date;
+
             } catch (DateTimeParseException e) {
                 IO.println("Ugyldig dato. Brug formatet ÅÅÅÅ-MM-DD.");
             }
