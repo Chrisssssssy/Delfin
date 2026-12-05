@@ -2,6 +2,8 @@ import java.util.ArrayList;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 //a
 
@@ -124,16 +126,40 @@ public class Club {
             if (result.getDiscipline() != discipline){
                 continue;
             }
-            if ((result.getMember().getAge() < 18) != junior){
+            if (result.getMember().isJunior() != junior) {
                 continue;
             }
 
-            if (result.getCompetition() == null){
+            if (!result.isTrainingResult()){
                 continue;
             }
+
+            if (result.getMember().getSwimmingLevel() != SwimmerType.KONKURRENCE) {
+                continue;
+            }
+            if (result.getMember().getStatus() != MembershipStatus.ACTIVE) {
+                continue;
+            }
+
+            if (findMember(result.getMember().getMemberID()) == null) {
+                continue;
+            }
+
             bestResults.add(result);
         }
-        bestResults.sort(Comparator.comparingInt(Result::getPlacering));
+        bestResults.sort(Comparator.comparingDouble(Result::getTime));
+
+        List<Result> top5 = new ArrayList<>();
+        Set<Integer> memberIDs = new HashSet<>();
+
+        for (Result result : bestResults) {
+            int memberID = result.getMember().getMemberID();
+
+            if (memberIDs.add(memberID)) {
+                top5.add(result);
+            }
+            break;
+        }
 
         return new ArrayList<>(bestResults.subList(0, Math.min(5, bestResults.size())));
 

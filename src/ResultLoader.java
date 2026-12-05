@@ -33,6 +33,8 @@ public class ResultLoader {
 
                 if (member != null && (competitionID == 0 || competition != null)) {
                     results.add(new Result(member, discipline, competition, competitionPlacering, time, date));
+                } else {
+                    throw new IOException("Ugyldigt medlem eller konkurrence: " + line);
                 }
             }
         }
@@ -54,7 +56,7 @@ public class ResultLoader {
                 }
 
                 String line = result.getMember().getMemberID() + ","
-                        + result.getCompetition().getCompetitionID() + ","
+                        + competitionID + ","
                         + result.getDiscipline().name() + ","
                         + result.getPlacering() + ","
                         + result.getTime() + ","

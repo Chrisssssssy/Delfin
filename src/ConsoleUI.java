@@ -324,8 +324,8 @@ public class ConsoleUI {
             for (int i = 0; i < top5.size(); i++) {
                 Result result = top5.get(i);
                 IO.println((i + 1) + ". " + result.getMember().getName()
-                        + " - " + result.getPlacering() + ". plads"
-                        + " (" + result.getCompetition().getCompetitionName() + ")");
+                        + " - " + result.getTime() + " sek."
+                        + " (" + result.getDate() + ")");
             }
         }
 

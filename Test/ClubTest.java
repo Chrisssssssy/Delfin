@@ -19,7 +19,7 @@ class ClubTest {
     }
 
     @Test
-    void sorteresEfterPlacering() {
+    void sorteresEfterTid() {
         Member malthe = club.createMember("Malthe", LocalDate.of(2001,5,15) , SwimmerType.KONKURRENCE, MembershipStatus.ACTIVE);
         Member chris = club.createMember("Chris", LocalDate.of(2002,4,11) , SwimmerType.KONKURRENCE, MembershipStatus.ACTIVE);
         Member peder = club.createMember("Peder", LocalDate.of(2000,5,17) , SwimmerType.KONKURRENCE, MembershipStatus.ACTIVE);
@@ -27,12 +27,12 @@ class ClubTest {
 
 
 
-        club.createResult(chris, Discipline.CRAWL, beachSwim, 3,
-                56.0, beachSwim.getCompetitionDate());
-        club.createResult(malthe, Discipline.CRAWL, beachSwim, 1,
-                52.0, beachSwim.getCompetitionDate());
-        club.createResult(peder, Discipline.CRAWL, beachSwim, 2,
-                54.0, beachSwim.getCompetitionDate());
+        club.createResult(chris, Discipline.CRAWL, null, 0,
+                56.0, LocalDate.now());
+        club.createResult(malthe, Discipline.CRAWL, null, 0,
+                52.0, LocalDate.now());
+        club.createResult(peder, Discipline.CRAWL, null, 0,
+                54.0, LocalDate.now());
 
         List<Result> top5 = club.getTop5(Discipline.CRAWL, false);
 
