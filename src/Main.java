@@ -1,3 +1,7 @@
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+
 void main() {
 
 
@@ -8,6 +12,13 @@ void main() {
     MemberCsvFileHandler fileHandler = new MemberCsvFileHandler
             (Path.of("data", "members.csv"), mapper);
 
+
+    CompetitionCsvMapper competitionMapper = new CompetitionCsvMapper();
+
+    CompetitionCsvFileHandler competitionFileHandler = new CompetitionCsvFileHandler(
+      Path.of("data", "competitions.csv"), competitionMapper);
+    ResultLoader resultLoader = new ResultLoader();
+
     //Indlæs medlemmer
     try {
         for (Member member : fileHandler.loadMembers()) {
@@ -15,6 +26,29 @@ void main() {
         }
     } catch (IOException | RuntimeException e) {
         IO.println("Fejl ved indlæsning : " + e.getMessage());
+        return;
+    }
+
+    //Indlæs konkurrencer
+    try {
+        List<Competition> loadedCompetitions = competitionFileHandler.loadCompetitions();
+        for (Competition competition : loadedCompetitions) {
+            club.addLoadedCompetition(competition);
+        }
+    } catch (IOException | RuntimeException e) {
+        IO.println("Fejl ved indlæsning af konkurrencer: " + e.getMessage());
+        return;
+    }
+    try {
+        List<Result> loadedResults = resultLoader.loadResults(
+                "data/results.csv", club.getMembers(),
+                club.getCompetitions());
+
+        for (Result result : loadedResults) {
+            club.addLoadedResult(result);
+        }
+    } catch (IOException | RuntimeException e) {
+        IO.println("Fejl ved indlæsning af resultater: " + e.getMessage());
         return;
     }
 
@@ -58,4 +92,19 @@ void main() {
     } catch (IOException e) {
         IO.println("Fejl ved gemning: " + e.getMessage());
     }
+
+    try {
+        competitionFileHandler.saveCompetitions(club.getCompetitions());
+        IO.println("Konkurrencer gemt!");
+    } catch (IOException e) {
+        IO.println("Fejl ved gemning af konkurrencer: " + e.getMessage());
+    }
+
+    try {
+        resultLoader.saveResults("data/results.csv", club.getResults());
+        IO.println("Resultater gemt!");
+    } catch (IOException e) {
+        IO.println("Fejl ved gemning af resultater: " + e.getMessage());
+    }
+
 }
