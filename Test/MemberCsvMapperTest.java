@@ -1,4 +1,8 @@
+import domain.Member;
+import domain.MembershipStatus;
+import domain.SwimmerType;
 import org.junit.jupiter.api.Test;
+import persistence.MemberCsvMapper;
 
 import java.time.LocalDate;
 

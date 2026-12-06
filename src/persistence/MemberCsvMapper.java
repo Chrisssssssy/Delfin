@@ -1,3 +1,10 @@
+package persistence;
+
+import domain.Discipline;
+import domain.Member;
+import domain.MembershipStatus;
+import domain.SwimmerType;
+
 import java.time.LocalDate;
 import java.util.StringJoiner;
 

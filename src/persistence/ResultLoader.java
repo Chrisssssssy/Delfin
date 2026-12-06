@@ -1,3 +1,10 @@
+package persistence;
+
+import domain.Competition;
+import domain.Discipline;
+import domain.Member;
+import domain.Result;
+
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;

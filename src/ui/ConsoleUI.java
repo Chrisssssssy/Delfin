@@ -1,3 +1,11 @@
+package ui;
+
+import domain.*;
+import persistence.CompetitionCsvFileHandler;
+import persistence.MemberCsvFileHandler;
+import persistence.MemberIdFileHandler;
+import persistence.PaymentCsvFileHandler;
+
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
@@ -561,8 +569,13 @@ public class ConsoleUI {
         double time = readTime();
 
         try {
-            club.createResult(member, discipline, competition,
+            Result result = club.createResult(member, discipline, competition,
                     placering, time, competition.getCompetitionDate());
+
+            if (!saveResults()) {
+                club.removeResult(result);
+                return;
+            }
 
             IO.println("Konkurrenceresultat registreret!");
 

@@ -1,3 +1,7 @@
+package persistence;
+
+import domain.Competition;
+
 import java.time.LocalDate;
 
 public class CompetitionCsvMapper {
