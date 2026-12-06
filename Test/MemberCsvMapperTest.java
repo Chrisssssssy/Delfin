@@ -22,7 +22,7 @@ public class MemberCsvMapperTest {
         String result = mapper.toCsv(member);
 
         // assert
-        assertEquals("Mikkel,2001-05-15,100,MOTIONIST,ACTIVE,2026-12-01", result);
+        assertEquals("Mikkel,2001-05-15,100,MOTIONIST,ACTIVE,2026-12-01,", result);
     }
 
     @Test
@@ -40,5 +40,7 @@ public class MemberCsvMapperTest {
         assertEquals(100, member.getMemberID());
         assertEquals(SwimmerType.MOTIONIST, member.getSwimmingLevel());
         assertEquals(MembershipStatus.ACTIVE, member.getStatus());
+
+        assertTrue(member.getDisciplines().isEmpty());
     }
 }

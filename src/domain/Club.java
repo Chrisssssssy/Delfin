@@ -204,10 +204,6 @@ public class Club {
                 continue;
             }
 
-            if (!result.isTrainingResult()){
-                continue;
-            }
-
             if (result.getMember().getSwimmingLevel() != SwimmerType.KONKURRENCE) {
                 continue;
             }
