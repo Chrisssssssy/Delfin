@@ -82,7 +82,8 @@ void main() {
         return;
     }
 
-    ConsoleUI ui = new ConsoleUI(club, fileHandler, paymentManager, paymentFileHandler, memberIdFileHandler);
+    ConsoleUI ui = new ConsoleUI(club, fileHandler, paymentManager, paymentFileHandler, memberIdFileHandler,
+            competitionFileHandler, resultLoader);
     ui.run();
     // metode der gemmer members når man lukker programmet, kan godt gemmes som en sikkerhed
     // men er implementeret i console

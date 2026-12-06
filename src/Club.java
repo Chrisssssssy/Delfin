@@ -143,6 +143,10 @@ public class Club {
         return results.removeIf(result -> result.getMember().equals(member));
     }
 
+    public boolean removeResult(Result result) {
+        return results.remove(result);
+    }
+
     public ArrayList<Result> getResults() {
         return results;
     }
@@ -165,6 +169,26 @@ public class Club {
         } else {
             return seniorTrainer;
         }
+    }
+
+    public Result getBestTrainingResult(Member member, Discipline discipline) {
+        Result bestResult = null;
+
+        for (Result result : results) {
+            if (result.getMember() != member) {
+                continue;
+            }
+            if (result.getDiscipline() != discipline) {
+                continue;
+            }
+            if (!result.isTrainingResult()) {
+                continue;
+            }
+            if (bestResult == null || result.getTime() < bestResult.getTime()) {
+                bestResult = result;
+            }
+        }
+        return bestResult;
     }
 
     public List<Result> getTop5 (Discipline discipline, boolean junior){

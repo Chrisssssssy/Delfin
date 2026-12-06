@@ -11,15 +11,20 @@ public class ConsoleUI {
     private final PaymentManager paymentManager;
     private final PaymentCsvFileHandler paymentFileHandler;
     private final MemberIdFileHandler memberIdFileHandler;
+    private final CompetitionCsvFileHandler competitionFileHandler;
+    private final ResultLoader resultLoader;
 
     public ConsoleUI(Club club, MemberCsvFileHandler fileHandler,
                      PaymentManager paymentManager, PaymentCsvFileHandler paymentFileHandler,
-                     MemberIdFileHandler memberIdFileHandler){
+                     MemberIdFileHandler memberIdFileHandler, CompetitionCsvFileHandler competitionFileHandler,
+                     ResultLoader resultLoader){
         this.club = club;
         this.fileHandler = fileHandler;
         this.paymentManager = paymentManager;
         this.paymentFileHandler = paymentFileHandler;
         this.memberIdFileHandler = memberIdFileHandler;
+        this.competitionFileHandler = competitionFileHandler;
+        this.resultLoader = resultLoader;
     }
 
     public void run (){
@@ -290,6 +295,7 @@ public class ConsoleUI {
                 case 4 -> manageCompetitiveSwimmer();
                 case 5 -> registerTrainingResult();
                 case 6 -> registerCompetitionResult();
+                case 7 -> showBestTrainingResults();
                 case 0 -> inMenuTræner = false;
                 default -> IO.println("Ugyldigt valg. Prøv igen");
 
@@ -305,6 +311,7 @@ public class ConsoleUI {
         IO.println("4. Administrer konkurrencesvømmer");
         IO.println("5. Registrer træningsresultat");
         IO.println("6. Registrer konkurrenceresultat");
+        IO.println("7. Vis svømmerens bedste tider");
         IO.println();
         IO.println("0. Tilbage til hovedmenuen");
         printDivider();
@@ -401,6 +408,11 @@ public class ConsoleUI {
 
         Competition competition = club.createCompetition(name, place, date);
 
+        if (!saveCompetitions()) {
+            club.deleteCompetition(competition.getCompetitionID());
+            return;
+        }
+
         IO.println("Konkurrence oprettet: " + competition.getCompetitionName());
         IO.println("Konkurrencens ID: " + competition.getCompetitionID());
     }
@@ -455,24 +467,35 @@ public class ConsoleUI {
         IO.println("Desciplin tilføjet: " + discipline);
     }
 
-    private void registerTrainingResult() {
+    private Member findActiveCompetitiveSwimmer() {
         int id = readInt("Indtast medlemsnummer: ");
         Member member = club.findMember(id);
 
         if (member == null) {
             IO.println("Medlemmet findes ikke.");
-            return;
+            return null;
         }
-
         if (member.getSwimmingLevel() != SwimmerType.KONKURRENCE) {
             IO.println("Medlemmet er ikke konkurrencesvømmer.");
-            return;
+            return null;
         }
         if (member.getStatus() != MembershipStatus.ACTIVE) {
             IO.println("Medlemmet er ikke aktivt.");
+            return null;
+        }
+        return member;
+    }
+
+    private void registerTrainingResult() {
+
+        Member member = findActiveCompetitiveSwimmer();
+
+        if (member == null) {
             return;
         }
+
         IO.println("Discipliner: " + member.getDisciplines());
+
         Discipline discipline = chooseDiscipline();
 
         if (!member.getDisciplines().contains(discipline)) {
@@ -483,7 +506,13 @@ public class ConsoleUI {
         LocalDate date = readDate("Træningsdate (ÅÅÅÅ-MM-DD)");
 
         try {
-            club.createResult(member, discipline, null, 0, time, date);
+            Result result = club.createResult(member, discipline, null, 0, time, date);
+
+            if (!saveResults()) {
+                club.removeResult(result);
+                return;
+            }
+
             IO.println("Træningsresultatet registreret!");
 
         } catch (IllegalArgumentException e) {
@@ -498,23 +527,13 @@ public class ConsoleUI {
             IO.println("Du skal oprette en konkurrence først.");
             return;
         }
-        int id = readInt("Indtast medlemsnummer: ");
-        Member member = club.findMember(id);
+
+        Member member = findActiveCompetitiveSwimmer();
 
         if (member == null) {
-            IO.println("Medlemmet findes ikke.");
             return;
         }
 
-        if (member.getSwimmingLevel() != SwimmerType.KONKURRENCE) {
-            IO.println("Medlemmet er ikke konkurrencesvømmer.");
-            return;
-        }
-
-        if (member.getStatus() != MembershipStatus.ACTIVE) {
-            IO.println("Medlemmet er ikke aktivt.");
-            return;
-        }
         IO.println("Discipliner: " + member.getDisciplines());
 
         Discipline discipline = chooseDiscipline();
@@ -542,14 +561,48 @@ public class ConsoleUI {
         double time = readTime();
 
         try {
-            club.createResult(member, discipline, competition, placering, time, competition.getCompetitionDate());
+            club.createResult(member, discipline, competition,
+                    placering, time, competition.getCompetitionDate());
+
             IO.println("Konkurrenceresultat registreret!");
+
         } catch (IllegalArgumentException e) {
             IO.println("Fejl: " + e.getMessage());
         }
 
     }
 
+    private void showBestTrainingResults() {
+        printHeader("SVØMMERENS BEDSTE TIDER");
+
+        Member member = findActiveCompetitiveSwimmer();
+
+        if (member == null) {
+            return;
+        }
+        printMemberDetails(member);
+
+        IO.println("Træner: " + club.getTrainer(member));
+        printDivider();
+
+        if (member.getDisciplines().isEmpty()) {
+            IO.println("Medlemmet har ingen registrerede discipliner.");
+            return;
+        }
+        for (Discipline discipline : member.getDisciplines()) {
+            Result bestResult = club.getBestTrainingResult(member, discipline);
+
+            IO.println("Disciplin: " + discipline);
+
+            if (bestResult == null) {
+                IO.println("Ingen træningsresultater registreret.");
+            } else {
+                IO.println("Bedste tid: " + bestResult.getTime() + " sek.");
+                IO.println("Dato: " + bestResult.getDate());
+            }
+            printDivider();
+        }
+    }
 
 
 
@@ -756,7 +809,7 @@ public class ConsoleUI {
         while (true) {
             try {
                 double time = Double.parseDouble(
-                        IO.readln("Svømmetid i sekunder: ").replace(",",","));
+                        IO.readln("Svømmetid i sekunder: ").replace(",","."));
 
                 if (!Double.isFinite(time) || time <= 0) {
                     IO.println("Tiden skal være et positivt tal.");
@@ -847,6 +900,33 @@ public class ConsoleUI {
             return false;
         }
     }
+
+    private boolean saveCompetitions() {
+        try {
+            competitionFileHandler.saveCompetitions(club.getCompetitions());
+
+            IO.println("Konkurrence gemt!");
+            return true;
+        } catch (IOException e) {
+            IO.println("Fejl ved gemning af konkurrencer: " + e.getMessage());
+            return false;
+        }
+    }
+
+    private boolean saveResults() {
+            try {
+                resultLoader.saveResults("data/results.csv", club.getResults());
+
+                IO.println("Resultater gemt!");
+                return true;
+
+            } catch (IOException e) {
+                IO.println("Fejl ved gemning af resultater: " + e.getMessage());
+                return false;
+            }
+        }
+
+
     private boolean reserveNextMemberID() {
         try {
             memberIdFileHandler.saveNextMemberID(club.getNextMemberID() + 1);
