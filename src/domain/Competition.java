@@ -1,3 +1,5 @@
+package domain;
+
 import java.time.LocalDate;
 
 public class Competition {
@@ -5,14 +7,12 @@ public class Competition {
    private String competitionPlace;
    private LocalDate competitionDate;
    private int competitionID;
-   private int competitionPlacering;
 
-    public Competition(String competitionName, String competitionPlace, LocalDate competitionDate, int competitionID, int competitionPlacering){
+    public Competition(String competitionName, String competitionPlace, LocalDate competitionDate, int competitionID){
      this.competitionName = competitionName;
      this.competitionPlace = competitionPlace;
      this.competitionDate = competitionDate;
      this.competitionID = competitionID;
-     this.competitionPlacering = competitionPlacering;
     }
 
     public String getCompetitionName(){
@@ -31,7 +31,4 @@ public class Competition {
         return competitionID;
     }
 
-    public int getCompetitionPlacering() {
-        return competitionPlacering;
-    }
 }

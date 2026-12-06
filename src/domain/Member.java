@@ -1,5 +1,9 @@
+package domain;
+
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Member {
   private String name;
@@ -8,6 +12,8 @@ public class Member {
   private SwimmerType swimmingLevel;
   private MembershipStatus status;
   private LocalDate creationDate;
+
+  private final List<Discipline> disciplines = new ArrayList<>();
 
 
   public Member(String name, LocalDate birthDate, int memberID, SwimmerType swimmingLevel, MembershipStatus status, LocalDate creationDate){
@@ -27,6 +33,10 @@ public class Member {
     public int getAge() {
         return Period.between(birthDate, LocalDate.now()).getYears();
     }
+    public boolean isJunior() {
+      return getAge() < 18;
+    }
+
 
     public LocalDate getBirthDate() {
       return birthDate;
@@ -51,6 +61,23 @@ public class Member {
 
     public LocalDate getCreationDate() {
       return creationDate;
+    }
+
+    public List<Discipline> getDisciplines() {
+      return List.copyOf(disciplines);
+    }
+
+    public boolean addDiscipline(Discipline discipline) {
+      if (swimmingLevel != SwimmerType.KONKURRENCE) {
+          return false;
+      }
+      if (disciplines.contains(discipline)) {
+          return false;
+      }
+      return disciplines.add(discipline);
+    }
+    public boolean removeDiscipline(Discipline discipline) {
+        return disciplines.remove(discipline);
     }
 
 }

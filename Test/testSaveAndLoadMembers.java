@@ -1,8 +1,15 @@
+import domain.Member;
+import domain.MembershipStatus;
+import domain.SwimmerType;
 import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import persistence.MemberCsvFileHandler;
+import persistence.MemberCsvMapper;
+import domain.Discipline;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class testSaveAndLoadMembers {
@@ -15,7 +22,11 @@ public class testSaveAndLoadMembers {
         MemberCsvFileHandler handler = new MemberCsvFileHandler(file, mapper);
 
         Member member = new Member("Mikkel", LocalDate.of(2001,5,15),
-                100, SwimmerType.MOTIONIST, MembershipStatus.ACTIVE, LocalDate.now());
+                100, SwimmerType.KONKURRENCE, MembershipStatus.ACTIVE, LocalDate.now());
+
+        member.addDiscipline(Discipline.CRAWL);
+        member.addDiscipline(Discipline.BUTTERFLY);
+
         List<Member> membersToSave = List.of(member);
 
         // act
@@ -28,5 +39,7 @@ public class testSaveAndLoadMembers {
         assertEquals("Mikkel", loaded.getName());
         assertEquals(LocalDate.of(2001,5,15), loaded.getBirthDate());
         assertEquals(100, loaded.getMemberID());
+        assertEquals(List.of(Discipline.CRAWL, Discipline.BUTTERFLY),
+                loaded.getDisciplines());
     }
 }

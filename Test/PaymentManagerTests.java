@@ -1,3 +1,7 @@
+import domain.Member;
+import domain.MembershipStatus;
+import domain.PaymentManager;
+import domain.SwimmerType;
 import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.util.ArrayList;

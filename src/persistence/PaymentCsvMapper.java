@@ -1,3 +1,7 @@
+package persistence;
+
+import domain.Payment;
+
 import java.time.LocalDate;
 
 public class PaymentCsvMapper {
