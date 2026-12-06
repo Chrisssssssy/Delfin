@@ -5,6 +5,7 @@ import persistence.CompetitionCsvFileHandler;
 import persistence.MemberCsvFileHandler;
 import persistence.MemberIdFileHandler;
 import persistence.PaymentCsvFileHandler;
+import persistence.ResultLoader;
 
 import java.io.IOException;
 import java.time.LocalDate;
