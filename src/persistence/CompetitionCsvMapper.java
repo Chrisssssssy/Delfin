@@ -7,7 +7,7 @@ import java.time.LocalDate;
 public class CompetitionCsvMapper {
     private final String delimiter = ",";
 
-    public Competition formCsv(String line) {
+    public Competition fromCsv(String line) {
         String[] fields = line.split(delimiter, -1);
         String name = fields[0];
         String place = fields[1];
