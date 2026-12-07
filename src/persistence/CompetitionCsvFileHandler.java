@@ -26,7 +26,7 @@ public class CompetitionCsvFileHandler {
             String line;
             while((line = reader.readLine()) != null){
                 if (!line.isBlank()) {
-                    Competition competition = mapper.formCsv(line);
+                    Competition competition = mapper.fromCsv(line);
                     competitions.add(competition);
                 }
             }
